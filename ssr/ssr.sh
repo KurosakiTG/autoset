@@ -75,14 +75,16 @@ Modify_user_api_server_pub_addr(){
 }
 Check_python(){
 if [[ ${OS} == "centos" ]]; then
-if [[ $ver == '7' ]]; then
-yum -y install python
-elif [[ $ver == '8' ]]; then
-yum install -y python2
-alternatives --set python /usr/bin/python2
-fi
+	if [[ $ver == '7' ]]; then
+		yum -y install python
+	elif [[ $ver == '8' ]]; then
+		yum install -y python2
+		alternatives --set python /usr/bin/python2
+	fi
 else
-apt-get install -y python
+	# Python 2 is gone on Debian 11/12 and Ubuntu 22/24. Use Python 3 and
+	# convert the upstream Python 2 SSR manager below.
+	apt-get install -y python3 python3-pip python-is-python3 2to3
 fi
 }
 Centos_yum(){
@@ -96,7 +98,8 @@ Centos_yum(){
 }
 Debian_apt(){
 	apt-get update
-	apt-get install -y vim unzip cron git net-tools
+	apt-get install -y vim unzip cron git net-tools iproute2 \
+	  iptables iptables-persistent
 }
 Download_SSR(){
 	cd "/usr/local"
@@ -109,6 +112,10 @@ Download_SSR(){
 	server_pub_addr="127.0.0.1"
 	Modify_user_api_server_pub_addr
 	sed -i 's/ \/\/ only works under multi-user mode//g' "${config_user_file}"
+	if [[ ${OS} != "centos" ]]; then
+		# Convert the legacy Python 2 SSR code to Python 3.
+		2to3 -w -n . >/dev/null 2>&1 || true
+	fi
 }
 Service_SSR(){
 if [[ ${OS} = "centos" ]]; then
@@ -133,7 +140,7 @@ if [[ ${OS} == "centos" ]]; then
 		service crond restart
 	else
 		Debian_apt
-		/etc/init.d/cron restart
+		systemctl restart cron
 	fi
 }
 Start_SSR(){

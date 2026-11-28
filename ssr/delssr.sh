@@ -41,10 +41,10 @@ exp=$(grep -E "^### " "/usr/local/shadowsocksr/akun.conf" | cut -d ' ' -f 3 | se
 # remove [Peer] block matching $CLIENT_NAME
 sed -i "/^### $CLIENT_NAME/d" "/usr/local/shadowsocksr/akun.conf"
 cd /usr/local/shadowsocksr
-match_del=$(python mujson_mgr.py -d -u "${user}"|grep -w "delete user")
+match_del=$(python3 mujson_mgr.py -d -u "${user}"|grep -w "delete user")
 cd
 service cron restart
-/etc/init.d/ssrmu restart
+systemctl restart ssrmu
 clear
 echo ""
 echo "========================="
