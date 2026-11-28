@@ -2,14 +2,10 @@
 MYIP=$(wget -qO- ipv4.icanhazip.com);
 clear
 domain=$(cat /etc/xray/domain)
-apt install iptables iptables-persistent -y
-apt install curl socat xz-utils wget apt-transport-https gnupg gnupg2 gnupg1 dnsutils lsb-release -y 
-apt install socat cron bash-completion ntpdate -y
-ntpdate pool.ntp.org
-apt -y install chrony
+apt-get install -y iptables iptables-persistent nftables curl socat xz-utils \
+  wget apt-transport-https gnupg dnsutils lsb-release cron bash-completion chrony
 timedatectl set-ntp true
-systemctl enable chronyd && systemctl restart chronyd
-systemctl enable chrony && systemctl restart chrony
+systemctl enable --now chrony 2>/dev/null || systemctl enable --now chronyd
 timedatectl set-timezone Asia/Jakarta
 chronyc sourcestats -v
 chronyc tracking -v
