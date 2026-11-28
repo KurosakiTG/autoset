@@ -22,17 +22,21 @@ source /etc/os-release
 OS=$ID
 ver=$VERSION_ID
 if [[ $OS == 'ubuntu' ]]; then
-if [[ "$ver" = "18.04" ]]; then
-yoi=Ubuntu18
-elif [[ "$ver" = "20.04" ]]; then
-yoi=Ubuntu20
-fi
+case "$ver" in
+  18.04) yoi=Ubuntu18 ;;
+  20.04) yoi=Ubuntu20 ;;
+  22.04) yoi=Ubuntu22 ;;
+  24.04) yoi=Ubuntu24 ;;
+  *) yoi=Ubuntu24 ;;
+esac
 elif [[ $OS == 'debian' ]]; then
-if [[ "$ver" = "9" ]]; then
-yoi=Debian9
-elif [[ "$ver" = "10" ]]; then
-yoi=Debian10
-fi
+case "$ver" in
+  9) yoi=Debian9 ;;
+  10) yoi=Debian10 ;;
+  11) yoi=Debian11 ;;
+  12) yoi=Debian12 ;;
+  *) yoi=Debian12 ;;
+esac
 fi
 mkdir /home/sstp
 touch /home/sstp/sstp_account
@@ -47,9 +51,12 @@ commonname=cdn.covid19.go.id
 email=hayuk69@gmail.com
 
 #install sstp
-apt-get install -y build-essential cmake gcc linux-headers-`uname -r` git libpcre3-dev libssl-dev liblua5.1-0-dev ppp
+apt-get update -y
+apt-get install -y build-essential cmake gcc git libpcre2-dev libssl-dev \
+  liblua5.1-0-dev ppp linux-headers-$(uname -r)
+rm -rf /opt/accel-ppp-code
 git clone https://github.com/accel-ppp/accel-ppp.git /opt/accel-ppp-code
-mkdir /opt/accel-ppp-code/build
+mkdir -p /opt/accel-ppp-code/build
 cd /opt/accel-ppp-code/build/
 cmake -DBUILD_IPOE_DRIVER=TRUE -DBUILD_VLAN_MON_DRIVER=TRUE -DCMAKE_INSTALL_PREFIX=/usr -DKDIR=/usr/src/linux-headers-`uname -r` -DLUA=TRUE -DCPACK_TYPE=$yoi ..
 make
