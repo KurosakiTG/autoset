@@ -31,11 +31,11 @@ if [ -z $squid ]; then
 echo "Please Input Port"
 exit 0
 fi
-cek=$(netstat -nutlp | grep -w $squid)
+cek=$(ss -nutlp | grep -w $squid)
 if [[ -z $cek ]]; then
 sed -i "s/$sqd/$squid/g" /etc/squid/squid.conf
 sed -i "s/$sqd/$squid/g" /root/log-install.txt
-/etc/init.d/squid restart > /dev/null
+systemctl restart squid > /dev/null 2>&1
 echo -e "\e[032;1mPort $squid modified successfully\e[0m"
 else
 echo "Port $squid is used"
@@ -47,11 +47,11 @@ if [ -z $squid ]; then
 echo "Please Input Port"
 exit 0
 fi
-cek=$(netstat -nutlp | grep -w $squid)
+cek=$(ss -nutlp | grep -w $squid)
 if [[ -z $cek ]]; then
 sed -i "s/$sqd2/$squid/g" /etc/squid/squid.conf
 sed -i "s/$sqd2/$squid/g" /root/log-install.txt
-/etc/init.d/squid restart > /dev/null
+systemctl restart squid > /dev/null 2>&1
 echo -e "\e[032;1mPort $squid modified successfully\e[0m"
 else
 echo "Port $squid is used"

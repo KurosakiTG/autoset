@@ -14,40 +14,22 @@ clear
 echo -e ""
 echo -e "Starting Restart All Service"
 sleep 2
-systemctl stop ws-tls
-systemctl start sslh
-systemctl restart sslh
-/etc/init.d/sslh start
-/etc/init.d/sslh restart
-systemctl restart ssrmu
-systemctl restart ws-tls
-systemctl restart ws-nontls
-systemctl restart xray.service
-systemctl restart vless-grpc
-systemctl restart vmess-grpc
-systemctl restart shadowsocks-libev
-systemctl restart xl2tpd
-systemctl restart pptpd
-systemctl restart ipsec
-systemctl restart accel-ppp
-systemctl restart ws-ovpn
-systemctl restart wg-quick@wg0
-systemctl restart ssh-ohp
-systemctl restart dropbear-ohp
-systemctl restart openvpn-ohp
-systemctl restart trojan-go
-/etc/init.d/ssrmu restart
-/etc/init.d/ssh restart
-/etc/init.d/dropbear restart
-/etc/init.d/sslh restart
-/etc/init.d/stunnel5 restart
-/etc/init.d/stunnel4 restart
-/etc/init.d/openvpn restart
-/etc/init.d/fail2ban restart
-/etc/init.d/cron restart
-/etc/init.d/nginx restart
-/etc/init.d/squid restart
-screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7100 --max-clients 1000
-screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7200 --max-clients 1000
-screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7300 --max-clients 1000
+systemctl stop ws-tls 2>/dev/null || true
+systemctl start sslh 2>/dev/null || true
+systemctl restart sslh 2>/dev/null || true
+systemctl restart ssrmu 2>/dev/null || /etc/init.d/ssrmu restart 2>/dev/null || true
+for svc in ws-tls ws-nontls xray vless-grpc vmess-grpc shadowsocks-libev \
+           xl2tpd pptpd ipsec accel-ppp ws-ovpn wg-quick@wg0 ssh-ohp \
+           dropbear-ohp openvpn-ohp trojan-go; do
+  systemctl restart "$svc" >/dev/null 2>&1 || true
+done
+# ssh service is named "ssh" on Debian/Ubuntu; "sshd" on some derivatives
+systemctl restart ssh 2>/dev/null || systemctl restart sshd 2>/dev/null || true
+for svc in dropbear stunnel5 openvpn fail2ban cron nginx squid vnstat; do
+  systemctl restart "$svc" >/dev/null 2>&1 || true
+done
+for port in 7100 7200 7300; do
+  pkill -f "badvpn-udpgw --listen-addr 127.0.0.1:${port}" 2>/dev/null || true
+  screen -dmS "badvpn${port}" badvpn-udpgw --listen-addr "127.0.0.1:${port}" --max-clients 1000
+done
 echo -e "Restart All Service Berhasil"

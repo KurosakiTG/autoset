@@ -70,11 +70,11 @@ exp2=$(( (d1 - d2) / 86400 ))
 if [[ "$exp2" = "0" ]]; then
 sed -i "/^### $user $exp/d" "/usr/local/shadowsocksr/akun.conf"
 cd /usr/local/shadowsocksr
-match_del=$(python mujson_mgr.py -d -u "${user}"|grep -w "delete user")
+match_del=$(python3 mujson_mgr.py -d -u "${user}"|grep -w "delete user")
 cd
 fi
 done
-/etc/init.d/ssrmu restart
+systemctl restart ssrmu
 data=( `cat /var/lib/crot/data-user-sstp | grep '^###' | cut -d ' ' -f 2`);
 now=`date +"%Y-%m-%d"`
 for user in "${data[@]}"

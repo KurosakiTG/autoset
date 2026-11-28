@@ -91,42 +91,12 @@ apt dist-upgrade -y
 apt-get remove --purge ufw firewalld -y
 apt-get remove --purge exim4 -y
 
-# install wget and curl
-apt -y install wget curl
-apt -y install net-tools
-
-# Install Requirements Tools
-apt install ruby -y
-apt install python -y
-apt install make -y
-apt install cmake -y
-apt install coreutils -y
-apt install rsyslog -y
-apt install net-tools -y
-apt install zip -y
-apt install unzip -y
-apt install nano -y
-apt install sed -y
-apt install gnupg -y
-apt install gnupg1 -y
-apt install bc -y
-apt install jq -y
-apt install apt-transport-https -y
-apt install build-essential -y
-apt install dirmngr -y
-apt install libxml-parser-perl -y
-apt install neofetch -y
-apt install git -y
-apt install lsof -y
-apt install libsqlite3-dev -y
-apt install libz-dev -y
-apt install gcc -y
-apt install g++ -y
-apt install libreadline-dev -y
-apt install zlib1g-dev -y
-apt install libssl-dev -y
-apt install libssl1.0-dev -y
-apt install dos2unix -y
+# install wget, curl and base tools (Debian 11/12 + Ubuntu 22/24)
+apt-get install -y wget curl ca-certificates iproute2 net-tools \
+  ruby make cmake coreutils rsyslog zip unzip nano sed gnupg bc jq \
+  apt-transport-https build-essential dirmngr libxml-parser-perl neofetch \
+  git lsof libsqlite3-dev zlib1g-dev gcc g++ libreadline-dev libssl-dev \
+  python3 python3-pip python-is-python3 dos2unix
 
 # set time GMT +7
 ln -fs /usr/share/zoneinfo/Asia/Jakarta /etc/localtime
@@ -135,26 +105,35 @@ ln -fs /usr/share/zoneinfo/Asia/Jakarta /etc/localtime
 sed -i 's/AcceptEnv/#AcceptEnv/g' /etc/ssh/sshd_config
 
 # install
-apt-get --reinstall --fix-missing install -y bzip2 gzip coreutils wget screen rsyslog iftop htop net-tools zip unzip wget net-tools curl nano sed screen gnupg gnupg1 bc apt-transport-https build-essential dirmngr libxml-parser-perl neofetch git lsof
+apt-get install -y bzip2 gzip coreutils screen rsyslog iftop htop zip unzip \
+  curl nano sed gnupg bc apt-transport-https build-essential dirmngr \
+  libxml-parser-perl neofetch git lsof
 echo "clear" >> .profile
 echo "neofetch" >> .profile
 
 # install webserver
-apt -y install nginx php php-fpm php-cli php-mysql libxml-parser-perl
-rm /etc/nginx/sites-enabled/default
-rm /etc/nginx/sites-available/default
-curl https://${akbarvpn}/nginx.conf > /etc/nginx/nginx.conf
-curl https://${akbarvpn}/vps.conf > /etc/nginx/conf.d/vps.conf
-sed -i 's/listen = \/var\/run\/php-fpm.sock/listen = 127.0.0.1:9000/g' /etc/php/fpm/pool.d/www.conf
-useradd -m vps;
+apt-get install -y nginx php-fpm php-cli php-mysql libxml-parser-perl
+rm -f /etc/nginx/sites-enabled/default /etc/nginx/sites-available/default
+curl -fsSL https://${akbarvpn}/nginx.conf -o /etc/nginx/nginx.conf
+curl -fsSL https://${akbarvpn}/vps.conf -o /etc/nginx/conf.d/vps.conf
+PHP_FPM_CONF="$(ls /etc/php/*/fpm/pool.d/www.conf 2>/dev/null | head -n1)"
+if [[ -n "${PHP_FPM_CONF}" ]]; then
+  sed -i 's#listen = /var/run/php-fpm.sock#listen = 127.0.0.1:9000#g' "${PHP_FPM_CONF}"
+  sed -i 's#listen = /run/php/php-fpm.sock#listen = 127.0.0.1:9000#g' "${PHP_FPM_CONF}"
+  PHP_VER="$(basename "$(dirname "$(dirname "$(dirname "${PHP_FPM_CONF}")")")")"
+  systemctl enable --now "php${PHP_VER}-fpm" >/dev/null 2>&1 || true
+  systemctl restart "php${PHP_VER}-fpm" >/dev/null 2>&1 || true
+fi
+id -u vps >/dev/null 2>&1 || useradd -m vps
 mkdir -p /home/vps/public_html
 echo "<?php phpinfo() ?>" > /home/vps/public_html/info.php
 chown -R www-data:www-data /home/vps/public_html
 chmod -R g+rw /home/vps/public_html
 cd /home/vps/public_html
 wget -O /home/vps/public_html/index.html "https://${akbarvpn}/index"
-/etc/init.d/nginx restart
-cd
+systemctl enable --now nginx
+systemctl restart nginx
+cd 
 
 # install badvpn
 cd
@@ -173,61 +152,42 @@ sed -i 's/Port 22/Port 22/g' /etc/ssh/sshd_config
 sed -i '/Port 22/a Port 2253' /etc/ssh/sshd_config
 echo "Port 22" >> /etc/ssh/sshd_config
 echo "Port 42" >> /etc/ssh/sshd_config
-/etc/init.d/ssh restart
+sshd -t && (systemctl restart ssh 2>/dev/null || systemctl restart sshd)
 
 # install dropbear
-apt -y install dropbear
+apt-get install -y dropbear
 sed -i 's/NO_START=1/NO_START=0/g' /etc/default/dropbear
 sed -i 's/DROPBEAR_PORT=22/DROPBEAR_PORT=143/g' /etc/default/dropbear
 sed -i 's/DROPBEAR_EXTRA_ARGS=/DROPBEAR_EXTRA_ARGS="-p 109 -p 1153"/g' /etc/default/dropbear
-echo "/bin/false" >> /etc/shells
-echo "/usr/sbin/nologin" >> /etc/shells
-/etc/init.d/dropbear restart
+grep -qxF '/bin/false' /etc/shells || echo '/bin/false' >> /etc/shells
+grep -qxF '/usr/sbin/nologin' /etc/shells || echo '/usr/sbin/nologin' >> /etc/shells
+systemctl enable --now dropbear
+systemctl restart dropbear
 
 # install squid (proxy dah nyala tod)
 cd
-apt -y install squid3
-wget -O /etc/squid/squid.conf "https://${akbarvpn}/squid3.conf"
+apt-get install -y squid
+curl -fsSL "https://${akbarvpn}/squid3.conf" -o /etc/squid/squid.conf
 sed -i $MYIP2 /etc/squid/squid.conf
+systemctl enable --now squid
+systemctl restart squid
 
 # Install SSLH
-apt -y install sslh
-rm -f /etc/default/sslh
+apt-get install -y sslh
 
-# Settings SSLH
 cat > /etc/default/sslh <<-END
-# Default options for sslh initscript
-# sourced by /etc/init.d/sslh
-
-# Disabled by default, to force yourself
-# to read the configuration:
-# - /usr/share/doc/sslh/README.Debian (quick start)
-# - /usr/share/doc/sslh/README, at "Configuration" section
-# - sslh(8) via "man sslh" for more configuration details.
-# Once configuration ready, you *must* set RUN to yes here
-# and try to start sslh (standalone mode only)
-
 RUN=yes
-
-# binary to use: forked (sslh) or single-thread (sslh-select) version
-# systemd users: don't forget to modify /lib/systemd/system/sslh.service
 DAEMON=/usr/sbin/sslh
-
-DAEMON_OPTS="--user sslh --listen 0.0.0.0:443 --ssl 127.0.0.1:777 --ssh 127.0.0.1:109 --openvpn 127.0.0.1:1194 --http 127.0.0.1:8880 --pidfile /var/run/sslh/sslh.pid -n"
-
+DAEMON_OPTS="--user sslh --listen 0.0.0.0:443 --ssl 127.0.0.1:777 --ssh 127.0.0.1:109 --openvpn 127.0.0.1:1194 --http 127.0.0.1:8880 --pidfile /run/sslh/sslh.pid -n"
 END
 
-# Restart Service SSLH
-service sslh restart
+systemctl enable --now sslh
 systemctl restart sslh
-/etc/init.d/sslh restart
-/etc/init.d/sslh status
-/etc/init.d/sslh restart
 
 # setting vnstat
-apt -y install vnstat
-/etc/init.d/vnstat restart
-apt -y install libsqlite3-dev
+apt-get install -y vnstat libsqlite3-dev
+systemctl enable --now vnstat
+systemctl restart vnstat
 wget https://humdi.net/vnstat/vnstat-2.6.tar.gz
 tar zxvf vnstat-2.6.tar.gz
 cd vnstat-2.6
@@ -236,28 +196,19 @@ cd
 vnstat -u -i $NET
 sed -i 's/Interface "'""eth0""'"/Interface "'""$NET""'"/g' /etc/vnstat.conf
 chown vnstat:vnstat /var/lib/vnstat -R
-systemctl enable vnstat
-/etc/init.d/vnstat restart
+systemctl enable --now vnstat
+systemctl restart vnstat
 rm -f /root/vnstat-2.6.tar.gz
 rm -rf /root/vnstat-2.6
 
-# install stunnel 5 
-cd /root/
-wget -q -O stunnel5.zip "https://${akbarvpnnnn}/stunnel5.zip"
-unzip -o stunnel5.zip
-cd /root/stunnel
-chmod +x configure
-./configure
-make
-make install
-cd /root
-rm -r -f stunnel
-rm -f stunnel5.zip
+# install stunnel (distro package; keeps the stunnel5 command/service name)
+apt-get install -y stunnel4
 mkdir -p /etc/stunnel5
-chmod 644 /etc/stunnel5
 
 # Download Config Stunnel5
 cat > /etc/stunnel5/stunnel5.conf <<-END
+foreground = no
+pid = /run/stunnel5.pid
 cert = /etc/xray/xray.crt
 key = /etc/xray/xray.key
 client = no
@@ -276,56 +227,27 @@ connect = 127.0.0.1:443
 [openvpn]
 accept = 990
 connect = 127.0.0.1:1194
-
-
 END
 
-# make a certificate
-#openssl genrsa -out key.pem 2048
-#openssl req -new -x509 -key key.pem -out cert.pem -days 1095 \
-#-subj "/C=$country/ST=$state/L=$locality/O=$organization/OU=$organizationalunit/CN=$commonname/emailAddress=$email"
-#cat key.pem cert.pem >> /etc/stunnel5/stunnel5.pem
-
-# Service Stunnel5 systemctl restart stunnel5
 cat > /etc/systemd/system/stunnel5.service << END
 [Unit]
 Description=Stunnel5 Service
 Documentation=https://stunnel.org
-Documentation=https://github.com/Akbar218
-After=syslog.target network-online.target
+After=network-online.target
 
 [Service]
-ExecStart=/usr/local/bin/stunnel5 /etc/stunnel5/stunnel5.conf
 Type=forking
+PIDFile=/run/stunnel5.pid
+ExecStart=/usr/bin/stunnel4 /etc/stunnel5/stunnel5.conf
+ExecReload=/bin/kill -HUP \$MAINPID
 
 [Install]
 WantedBy=multi-user.target
 END
 
-# Service Stunnel5 /etc/init.d/stunnel5
-wget -q -O /etc/init.d/stunnel5 "https://${akbarvpnnnn}/stunnel5.init"
-
-# Ubah Izin Akses
-chmod 600 /etc/stunnel5/stunnel5.pem
-chmod +x /etc/init.d/stunnel5
-cp /usr/local/bin/stunnel /usr/local/bin/stunnel5
-
-# Remove File
-rm -r -f /usr/local/share/doc/stunnel/
-rm -r -f /usr/local/etc/stunnel/
-rm -f /usr/local/bin/stunnel
-rm -f /usr/local/bin/stunnel3
-rm -f /usr/local/bin/stunnel4
-#rm -f /usr/local/bin/stunnel5
-
-# Restart Stunnel 5
-systemctl stop stunnel5
-systemctl enable stunnel5
-systemctl start stunnel5
+systemctl daemon-reload
+systemctl enable --now stunnel5
 systemctl restart stunnel5
-/etc/init.d/stunnel5 restart
-/etc/init.d/stunnel5 status
-/etc/init.d/stunnel5 restart
 
 #OpenVPN
 wget https://${akbarvpn}/vpn.sh &&  chmod +x vpn.sh && ./vpn.sh
@@ -519,6 +441,9 @@ chmod +x addtrgo
 chmod +x deltrgo
 chmod +x renewtrgo
 chmod +x cektrgo
+for svc in nginx openvpn cron ssh dropbear fail2ban sslh stunnel5 vnstat squid; do
+  systemctl restart "$svc" >/dev/null 2>&1 || true
+done
 echo "0 5 * * * root clearlog && reboot" >> /etc/crontab
 echo "0 0 * * * root xp" >> /etc/crontab
 echo "0 1 * * * root delexp" >> /etc/crontab
@@ -540,17 +465,9 @@ apt autoremove -y
 # finishing
 cd
 chown -R www-data:www-data /home/vps/public_html
-/etc/init.d/nginx restart
-/etc/init.d/openvpn restart
-/etc/init.d/cron restart
-/etc/init.d/ssh restart
-/etc/init.d/dropbear restart
-/etc/init.d/fail2ban restart
-/etc/init.d/sslh restart
-/etc/init.d/stunnel5 restart
-/etc/init.d/vnstat restart
-/etc/init.d/fail2ban restart
-/etc/init.d/squid restart
+for svc in nginx openvpn cron ssh dropbear fail2ban sslh stunnel5 vnstat squid; do
+  systemctl restart "$svc" >/dev/null 2>&1 || true
+done
 screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7100 --max-clients 500
 screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7200 --max-clients 500
 screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7300 --max-clients 500

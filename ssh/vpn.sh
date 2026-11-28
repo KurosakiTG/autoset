@@ -23,8 +23,7 @@ MYIP2="s/xxxxxxxxx/$MYIP/g";
 ANU=$(ip -o $ANU -4 route show to default | awk '{print $5}');
 
 # Install OpenVPN dan Easy-RSA
-apt install openvpn easy-rsa unzip -y
-apt install openssl iptables iptables-persistent -y
+apt-get install -y openvpn easy-rsa unzip openssl iptables iptables-persistent nftables
 mkdir -p /etc/openvpn/server/easy-rsa/
 cd /etc/openvpn/
 wget https://${akbarvpn}/vpn.zip
@@ -42,8 +41,8 @@ sed -i 's/#AUTOSTART="all"/AUTOSTART="all"/g' /etc/default/openvpn
 # restart openvpn dan cek status openvpn
 systemctl enable --now openvpn-server@server-tcp
 systemctl enable --now openvpn-server@server-udp
-/etc/init.d/openvpn restart
-/etc/init.d/openvpn status
+systemctl restart openvpn
+systemctl status openvpn
 
 # aktifkan ip4 forwarding
 echo 1 > /proc/sys/net/ipv4/ip_forward
@@ -105,7 +104,7 @@ sed -i $MYIP2 /etc/openvpn/ssl.ovpn;
 
 cd
 # pada tulisan xxx ganti dengan alamat ip address VPS anda 
-/etc/init.d/openvpn restart
+systemctl restart openvpn
 
 # masukkan certificatenya ke dalam config client TCP 1194
 echo '<ca>' >> /etc/openvpn/tcp.ovpn
@@ -145,7 +144,7 @@ netfilter-persistent reload
 # Restart service openvpn
 systemctl enable openvpn
 systemctl start openvpn
-/etc/init.d/openvpn restart
+systemctl restart openvpn
 
 # Delete script
 history -c
