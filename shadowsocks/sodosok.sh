@@ -22,7 +22,8 @@ ver=$VERSION_ID
 #Install_Packages
 echo "#############################################"
 echo "install package..."
-apt-get install --no-install-recommends build-essential autoconf libtool libssl-dev libpcre3-dev libev-dev asciidoc xmlto automake -y
+apt-get install --no-install-recommends build-essential autoconf libtool \
+  libssl-dev libpcre2-dev libev-dev asciidoc xmlto automake -y
 echo "install package done."
 echo "#############################################"
 
@@ -30,23 +31,7 @@ echo "#############################################"
 #Install_Shadowsocks_libev
 echo "#############################################"
 echo "Install Shadowsocks-libev..."
-apt-get install software-properties-common -y
-if [[ $OS == 'ubuntu' ]]; then
-apt install shadowsocks-libev -y
-apt install simple-obfs -y
-elif [[ $OS == 'debian' ]]; then
-if [[ "$ver" = "9" ]]; then
-echo "deb http://deb.debian.org/debian stretch-backports main" | tee /etc/apt/sources.list.d/stretch-backports.list
-apt update
-apt -t stretch-backports install shadowsocks-libev -y
-apt -t stretch-backports install simple-obfs -y
-elif [[ "$ver" = "10" ]]; then
-echo "deb http://deb.debian.org/debian buster-backports main" | tee /etc/apt/sources.list.d/buster-backports.list
-apt update
-apt -t buster-backports install shadowsocks-libev -y
-apt -t buster-backports install simple-obfs -y
-fi
-fi
+apt-get install -y shadowsocks-libev simple-obfs
 echo "Install Shadowsocks-libev done."
 echo "#############################################"
 
@@ -62,7 +47,7 @@ cat > /etc/shadowsocks-libev/config.json <<END
     "method":"aes-256-cfb",
     "fast_open":true,
     "nameserver":"8.8.8.8",
-    "mode":"tcp_and_udp",
+    "mode":"tcp_and_udp"
 }
 END
 echo "#############################################"
