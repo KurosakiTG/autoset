@@ -43,20 +43,10 @@ echo -e "${Info} Wireguard Script Mod By SL"
 SERVER_PUB_NIC=$(ip -o $ANU -4 route show to default | awk '{print $5}');
 
 # Install WireGuard tools and module
-	if [[ $OS == 'ubuntu' ]]; then
-	apt install -y wireguard
-elif [[ $OS == 'debian' ]]; then
-	echo "deb http://deb.debian.org/debian/ unstable main" >/etc/apt/sources.list.d/unstable.list
-	printf 'Package: *\nPin: release a=unstable\nPin-Priority: 90\n' >/etc/apt/preferences.d/limit-unstable
-	apt update
-	apt install -y wireguard-tools iptables iptables-persistent
-	apt install -y linux-headers-$(uname -r)
-elif [[ ${OS} == 'centos' ]]; then
-	curl -Lo /etc/yum.repos.d/wireguard.repo https://copr.fedorainfracloud.org/coprs/jdoss/wireguard/repo/epel-7/jdoss-wireguard-epel-7.repo
-	yum -y update
-	yum -y install wireguard-dkms wireguard-tools
-	fi
-apt install iptables iptables-persistent -y
+# Debian 11/12 and Ubuntu 22/24 ship the WireGuard kernel module, so no
+# unstable repo, DKMS package, or custom headers are required.
+apt-get update -y
+apt-get install -y wireguard-tools iptables iptables-persistent nftables
 # Make sure the directory exists (this does not seem the be the case on fedora)
 mkdir /etc/wireguard >/dev/null 2>&1
 
