@@ -4,25 +4,13 @@
 # ===============================================
 wget https://raw.githubusercontent.com/SETANTAZVPN/AutoScriptXray/master/udp-custom/slowdns/slowdns.sh && chmod +x slowdns.sh && ./slowdns.sh
 nameserver=$(cat /root/nsdomain)
-apt update -y
-apt install -y python3 python3-dnslib net-tools
-apt install ncurses-utils -y
-apt install dnsutils -y
-apt install golang -y
-apt install git -y
-apt install curl -y
-apt install wget -y
-apt install ncurses-utils -y
-apt install screen -y
-apt install cron -y
-apt install iptables -y
-apt install -y git screen whois dropbear wget
-apt install -y pwgen python php jq curl
-apt install -y sudo gnutls-bin
-apt install -y mlocate dh-make libaudit-dev build-essential
-apt install -y dos2unix debconf-utils
-service cron reload
-service cron restart
+apt-get update -y
+apt-get install -y python3 python3-dnslib iproute2 net-tools dnsutils golang \
+  git curl wget ncurses-bin screen cron iptables nftables whois dropbear \
+  pwgen php jq sudo gnutls-bin plocate dh-make libaudit-dev build-essential \
+  dos2unix debconf-utils
+systemctl enable --now cron
+systemctl restart cron
 #sl-fix
 cd /usr/bin
 wget -O sl-fix "https://raw.githubusercontent.com/kurosakitg/autoset/master/sslh-fix/sl-fix"
@@ -33,16 +21,19 @@ echo "Port 3369" >> /etc/ssh/sshd_config
 echo "Port 2269" >> /etc/ssh/sshd_config
 sed -i 's/#AllowTcpForwarding yes/AllowTcpForwarding yes/g' /etc/ssh/sshd_config
 rm -rf /etc/slowdns
-mkdir -m 777 /etc/slowdns
-wget -q -O /etc/slowdns/server.key "https://raw.githubusercontent.com/kurosakitg/autoset/master/SLDNS/server.key"
-wget -q -O /etc/slowdns/server.pub "https://raw.githubusercontent.com/kurosakitg/autoset/master/SLDNS/server.pub"
-wget -q -O /etc/slowdns/sldns-server "https://raw.githubusercontent.com/kurosakitg/autoset/master/SLDNS/sldns-server"
-wget -q -O /etc/slowdns/sldns-client "https://raw.githubusercontent.com/kurosakitg/autoset/master/SLDNS/sldns-client"
+mkdir -m 700 /etc/slowdns
+wget -q -O /etc/slowdns/sldns-server "https://raw.githubusercontent.com/KurosakiTG/autoset/master/SLDNS/sldns-server"
+wget -q -O /etc/slowdns/sldns-client "https://raw.githubusercontent.com/KurosakiTG/autoset/master/SLDNS/sldns-client"
+chmod +x /etc/slowdns/sldns-server /etc/slowdns/sldns-client
+# Generate a fresh keypair locally instead of shipping a committed private key.
+if [[ ! -s /etc/slowdns/server.key || ! -s /etc/slowdns/server.pub ]]; then
+  /etc/slowdns/sldns-server -gen-key \
+    -privkey-file /etc/slowdns/server.key \
+    -pubkey-file /etc/slowdns/server.pub
+fi
+chmod 600 /etc/slowdns/server.key
+chmod 644 /etc/slowdns/server.pub
 cd
-chmod +x /etc/slowdns/server.key
-chmod +x /etc/slowdns/server.pub
-chmod +x /etc/slowdns/sldns-server
-chmod +x /etc/slowdns/sldns-client
 cd
 #wget -q -O /etc/systemd/system/client-sldns.service "https://raw.githubusercontent.com/kurosakitg/autoset/master/SLDNS/client-sldns.service"
 #wget -q -O /etc/systemd/system/server-sldns.service "https://raw.githubusercontent.com/kurosakitg/autoset/master/SLDNS/server-sldns.service"

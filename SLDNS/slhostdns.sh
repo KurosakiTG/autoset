@@ -12,8 +12,14 @@ subsl=$(</dev/urandom tr -dc a-x0-9 | head -c5)
 DOMAIN=syrax.club
 SUB_DOMAIN=aot-${sub}.syrax.club
 NS_DOMAIN=aotns-${subsl}.syrax.club
-CF_ID=neonsshield@gmail.com
-CF_KEY=7da8479f3e73c0d5576edb226331bcd422704
+CF_SECRET_FILE="${CF_SECRET_FILE:-/etc/autoset/cloudflare.env}"
+if [[ -r "$CF_SECRET_FILE" ]]; then
+    . "$CF_SECRET_FILE"
+fi
+if [[ -z "${CF_ID:-}" || -z "${CF_KEY:-}" ]]; then
+    echo "Set CF_ID and CF_KEY in $CF_SECRET_FILE (chmod 600) before running this script." >&2
+    exit 1
+fi
 echo "IP=""$SUB_DOMAIN" >> /var/lib/crot/subdomain.conf
 set -euo pipefail
 IP=$(wget -qO- ipv4.icanhazip.com);
