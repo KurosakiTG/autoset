@@ -2,17 +2,18 @@
 </p> 
 <h2 align="center"> Supported Linux Distribution</h2>
 <p align="center"><img src="https://d33wubrfki0l68.cloudfront.net/5911c43be3b1da526ed609e9c55783d9d0f6b066/9858b/assets/img/debian-ubuntu-hover.png"></p> 
-<p align="center"><img src="https://img.shields.io/static/v1?style=for-the-badge&logo=debian&label=Debian%209&message=Stretch&color=purple"> <img src="https://img.shields.io/static/v1?style=for-the-badge&logo=debian&label=Debian%2010&message=Buster&color=purple">  <img src="https://img.shields.io/static/v1?style=for-the-badge&logo=ubuntu&label=Ubuntu%2018&message=Lts&color=red"> <img src="https://img.shields.io/static/v1?style=for-the-badge&logo=ubuntu&label=Ubuntu%2020&message=Lts&color=red">
+<p align="center"><img src="https://img.shields.io/static/v1?style=for-the-badge&logo=debian&label=Debian%2011&message=Bullseye&color=purple"> <img src="https://img.shields.io/static/v1?style=for-the-badge&logo=debian&label=Debian%2012&message=Bookworm&color=purple">  <img src="https://img.shields.io/static/v1?style=for-the-badge&logo=ubuntu&label=Ubuntu%2022.04&message=Lts&color=red"> <img src="https://img.shields.io/static/v1?style=for-the-badge&logo=ubuntu&label=Ubuntu%2024.04&message=Lts&color=red">
 </p>
 </div>
 
 # Required
 <br>
 - DOMAIN (MUST)/RANDOM from Script<br>
-- DEBIAN 9/10<br>
-- Ubuntu 18/20 LTS<br>
+- Debian 11/12<br>
+- Ubuntu 22.04/24.04 LTS<br>
 - CPU MIN 1 CORE<br>
 - 1GB of RAM<br>
+- Cloudflare DNS helpers read credentials from `/etc/autoset/cloudflare.env` (`CF_ID` and `CF_KEY`, mode `0600`); no keys are stored in the repo<br>
 <br>
 
 # Protocols
@@ -68,7 +69,7 @@ apt-get update && apt-get upgrade -y && apt-get dist-upgrade -y && reboot
 ```
 - Step 2 Install
 ```
-rm -f setup.sh && apt update && apt upgrade -y && update-grub && sleep 2 && apt-get update -y && apt-get upgrade && sysctl -w net.ipv6.conf.all.disable_ipv6=1 && sysctl -w net.ipv6.conf.default.disable_ipv6=1 && apt update && apt install -y bzip2 gzip coreutils screen curl unzip && wget https://raw.githubusercontent.com/kurosakitg/autoset/master/setup.sh && chmod +x setup.sh && sed -i -e 's/\r$//' setup.sh && screen -S setup ./setup.sh
+rm -f setup.sh && apt-get update -y && apt-get upgrade -y && apt-get install -y bzip2 gzip coreutils screen curl unzip ca-certificates python3 python-is-python3 && wget https://raw.githubusercontent.com/KurosakiTG/autoset/master/setup.sh && chmod +x setup.sh && sed -i -e 's/\r$//' setup.sh && screen -S setup ./setup.sh
 ```
 
 # Telegram

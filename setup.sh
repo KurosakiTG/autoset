@@ -9,6 +9,12 @@ if [ "$(systemd-detect-virt)" == "openvz" ]; then
 		echo "OpenVZ is not supported"
 		exit 1
 fi
+# Supported OS check (warn only so other releases can still try)
+. /etc/os-release
+case "${ID} ${VERSION_ID}" in
+	debian\ 11|debian\ 12|ubuntu\ 22.04|ubuntu\ 24.04) ;;
+	*) echo "Warning: ${PRETTY_NAME} is not in the tested matrix (Debian 11/12, Ubuntu 22.04/24.04)" ;;
+esac
 # Color
 green='\e[32m'
 red='\e[31m'
@@ -55,8 +61,8 @@ echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━�
 echo -e "\E[44;1;39m          ⇱ SCRIPT BY KurosakiTG ⇲          \E[0m"
 echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m${NC}"
 echo -e ""
-apt install git curl -y >/dev/null 2>&1
-apt install python -y >/dev/null 2>&1
+apt-get update -y >/dev/null 2>&1
+apt-get install -y git curl wget ca-certificates python3 python3-pip python-is-python3 >/dev/null 2>&1
 sleep 1
 MYIP=$(wget -qO- ipv4.icanhazip.com);
 echo "Checking VPS"
@@ -115,23 +121,9 @@ rm -f /root/install
 rm -f /root/sl-grpc.sh
 rm -f /root/install-sldns
 rm -f /root/install-ss-plugin.sh
-cat <<EOF> /etc/systemd/system/autosett.service
-[Unit]
-Description=autosetting
-Documentation=nekopoi.care
-
-[Service]
-Type=oneshot
-ExecStart=/bin/bash /etc/set.sh
-RemainAfterExit=yes
-
-[Install]
-WantedBy=multi-user.target
-EOF
-systemctl daemon-reload
-systemctl enable autosett
-wget -O /etc/set.sh "https://${akbarvpn}/set.sh"
-chmod +x /etc/set.sh
+# Removed the broken autosett.service block: ssh/set.sh does not exist in this
+# repository, so the old code wrote a 404 page to /etc/set.sh and created a
+# service that failed on every boot.
 history -c
 echo "1.2" > /home/ver
 echo " "

@@ -8,12 +8,13 @@ BYellow='\e[1;33m'
 BBlue='\e[1;34m'
 BPurple='\e[1;35m'
 NC='\e[0m'
-wget -qO- -O /etc/ssh/sshd_config https://raw.githubusercontent.com/kurosakitg/autoset/master/sshd_config;
-systemctl restart sshd;
+wget -qO- -O /etc/ssh/sshd_config https://raw.githubusercontent.com/KurosakiTG/autoset/master/sshd_config;
+sshd -t && (systemctl restart ssh 2>/dev/null || systemctl restart sshd)
 clear;
-read -p "Enter Password : " pass
+read -rsp "Enter Password : " pass
+echo
 clear
-if [[ ! -z "${pass}" ]]; then
+if [[ -n "${pass}" ]]; then
 echo ""
 echo -e "\e[1;34m------------------------------------------\e[0m"
 echo -e "\e[1;31m Please Save This VPS Account Information\e[0m"
