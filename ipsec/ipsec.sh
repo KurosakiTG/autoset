@@ -18,7 +18,9 @@ echo "Checking VPS"
 # Link Hosting Kalian
 akbarvpn="raw.githubusercontent.com/kurosakitg/autoset/master/ipsec"
 
-VPN_IPSEC_PSK='myvpn'
+# Generate a unique PSK and store it securely. Override by exporting
+# VPN_IPSEC_PSK before running this script if you need a specific value.
+VPN_IPSEC_PSK="${VPN_IPSEC_PSK:-$(openssl rand -hex 16)}"
 NET_IFACE=$(ip -o $NET_IFACE -4 route show to default | awk '{print $5}');
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 source /etc/os-release
@@ -60,53 +62,11 @@ elif [[ $ver == '8' ]]; then
   yum "$REPO4" -y install systemd-devel libevent-devel fipscheck-devel 
 fi
 else
-apt install openssl iptables iptables-persistent -y
-apt-get -y install libnss3-dev libnspr4-dev pkg-config \
-  libpam0g-dev libcap-ng-dev libcap-ng-utils libselinux1-dev \
-  libcurl4-nss-dev flex bison gcc make libnss3-tools \
-  libevent-dev ppp xl2tpd pptpd
-fi
-bigecho "Compiling and installing Libreswan..."
-
-SWAN_VER=3.32
-swan_file="libreswan-$SWAN_VER.tar.gz"
-swan_url1="https://github.com/libreswan/libreswan/archive/v$SWAN_VER.tar.gz"
-swan_url2="https://download.libreswan.org/$swan_file"
-if ! { wget -t 3 -T 30 -nv -O "$swan_file" "$swan_url1" || wget -t 3 -T 30 -nv -O "$swan_file" "$swan_url2"; }; then
-  exit 1
-fi
-/bin/rm -rf "/opt/src/libreswan-$SWAN_VER"
-tar xzf "$swan_file" && /bin/rm -f "$swan_file"
-cd "libreswan-$SWAN_VER" || exit 1
-cat > Makefile.inc.local <<'EOF'
-WERROR_CFLAGS = -w
-USE_DNSSEC = false
-USE_DH2 = true
-USE_DH31 = false
-USE_NSS_AVA_COPY = true
-USE_NSS_IPSEC_PROFILE = false
-USE_GLIBC_KERN_FLIP_HEADERS = true
-EOF
-if ! grep -qs IFLA_XFRM_LINK /usr/include/linux/if_link.h; then
-  echo "USE_XFRM_INTERFACE_IFLA_HEADER = true" >> Makefile.inc.local
-fi
-if [[ ${OS} == "debian" ]]; then
-if [ "$(packaging/utils/lswan_detect.sh init)" = "systemd" ]; then
-  apt-get -y install libsystemd-dev
-  fi
-elif [[ ${OS} == "ubuntu" ]]; then
-if [ "$(packaging/utils/lswan_detect.sh init)" = "systemd" ]; then
-  apt-get -y install libsystemd-dev
-fi
-fi
-NPROCS=$(grep -c ^processor /proc/cpuinfo)
-[ -z "$NPROCS" ] && NPROCS=1
-make "-j$((NPROCS+1))" -s base && make -s install-base
-
-cd /opt/src || exit 1
-/bin/rm -rf "/opt/src/libreswan-$SWAN_VER"
-if ! /usr/local/sbin/ipsec --version 2>/dev/null | grep -qF "$SWAN_VER"; then
-  exiterr "Libreswan $SWAN_VER failed to build."
+# Use the distro Libreswan package on Debian 11/12 and Ubuntu 22/24. The old
+# 3.32 source build does not compile against modern OpenSSL/kernels.
+apt-get update -y
+apt-get -y install openssl iptables iptables-persistent nftables \
+  libreswan ppp xl2tpd pptpd
 fi
 
 bigecho "Creating VPN configuration..."
@@ -224,6 +184,11 @@ EOF
 fi
 
 # Create VPN credentials
+VPN_USER="${VPN_USER:-admin}"
+VPN_PASSWORD="${VPN_PASSWORD:-$(openssl rand -base64 18)}"
+printf 'L2TP/IPsec user: %s\nPassword: %s\nIPsec PSK: %s\n' \
+  "$VPN_USER" "$VPN_PASSWORD" "$VPN_IPSEC_PSK" > /root/vpn-credentials.txt
+chmod 600 /root/vpn-credentials.txt
 cat > /etc/ppp/chap-secrets <<EOF
 "$VPN_USER" l2tpd "$VPN_PASSWORD" *
 EOF
@@ -287,9 +252,9 @@ sysctl -e -q -p
 chmod 600 /etc/ipsec.secrets* /etc/ppp/chap-secrets* /etc/ipsec.d/passwd*
 
 mkdir -p /run/pluto
-service fail2ban restart 2>/dev/null
-service ipsec restart 2>/dev/null
-service xl2tpd restart 2>/dev/null
+systemctl restart fail2ban 2>/dev/null || true
+systemctl restart ipsec 2>/dev/null || true
+systemctl restart xl2tpd 2>/dev/null || true
 wget -O /usr/bin/addl2tp https://${akbarvpn}/addl2tp.sh && chmod +x /usr/bin/addl2tp
 wget -O /usr/bin/dell2tp https://${akbarvpn}/dell2tp.sh && chmod +x /usr/bin/dell2tp
 wget -O /usr/bin/addpptp https://${akbarvpn}/addpptp.sh && chmod +x /usr/bin/addpptp
