@@ -195,6 +195,28 @@ DAEMON=/usr/sbin/sslh
 DAEMON_OPTS="--user sslh --listen 0.0.0.0:443 --ssl 127.0.0.1:777 --ssh 127.0.0.1:109 --openvpn 127.0.0.1:1194 --http 127.0.0.1:8880 --pidfile /run/sslh/sslh.pid -n"
 END
 
+# Ubuntu 24.04 ships a hardened native sslh.service with DynamicUser,
+# ProtectSystem=strict, PrivateTmp and capability drops. Those conflict with
+# the classic --user sslh / --pidfile options above, so the service fails to
+# start. Install a plain unit matching the older Debian/Ubuntu behaviour.
+cat > /etc/systemd/system/sslh.service <<'END'
+[Unit]
+Description=SSL/SSH multiplexer
+After=network.target
+
+[Service]
+EnvironmentFile=/etc/default/sslh
+ExecStartPre=/bin/mkdir -p /run/sslh
+ExecStart=/usr/sbin/sslh --foreground $DAEMON_OPTS
+KillMode=process
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+END
+
+systemctl daemon-reload
 systemctl enable --now sslh
 systemctl restart sslh
 
