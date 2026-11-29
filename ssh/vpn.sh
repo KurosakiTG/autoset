@@ -17,6 +17,7 @@ akbarvpn="raw.githubusercontent.com/kurosakitg/autoset/master/ssh"
 
 # initialisasi var
 export DEBIAN_FRONTEND=noninteractive
+export SYSTEMD_PAGER=cat
 OS=`uname -m`;
 MYIP=$(wget -qO- ipv4.icanhazip.com);
 MYIP2="s/xxxxxxxxx/$MYIP/g";
@@ -42,7 +43,11 @@ sed -i 's/#AUTOSTART="all"/AUTOSTART="all"/g' /etc/default/openvpn
 systemctl enable --now openvpn-server@server-tcp
 systemctl enable --now openvpn-server@server-udp
 systemctl restart openvpn
-systemctl status openvpn
+# Do not run a bare "systemctl status" here: systemd opens a pager (less)
+# when stdout is a terminal, which blocks the setup and makes Ctrl+C abort
+# the whole installer. Print one line instead.
+openvpn_status="$(systemctl is-active openvpn 2>/dev/null || true)"
+echo "OpenVPN status: ${openvpn_status:-unknown}"
 
 # aktifkan ip4 forwarding
 echo 1 > /proc/sys/net/ipv4/ip_forward
