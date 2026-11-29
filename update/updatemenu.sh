@@ -62,6 +62,7 @@ wget -O slowdnsmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master
 wget -O running "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/running.sh"
 wget -O updatemenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/updatemenu.sh"
 wget -O slhost "https://raw.githubusercontent.com/kurosakitg/autoset/master/ssh/slhost.sh"
+wget -O setdomain "https://raw.githubusercontent.com/kurosakitg/autoset/master/ssh/setdomain.sh"
 #wget -O install-ss-plugin "https://raw.githubusercontent.com/kurosakitg/autoset/master/shadowsocks-plugin/install-ss-plugin.sh"
 
 #chmod +x install-ss-plugin
@@ -72,6 +73,7 @@ chmod +x m-tcp
 chmod +x m-dns
 chmod +x addssh
 chmod +x slhost
+chmod +x setdomain
 chmod +x menu
 chmod +x ipsaya
 chmod +x sl-fix
