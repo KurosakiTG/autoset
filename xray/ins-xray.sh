@@ -13,7 +13,8 @@ MYIP=$(wget -qO- ipv4.icanhazip.com);
 echo "Checking VPS"
 clear
 domain=$(cat /etc/xray/domain)
-apt-get install -y iptables iptables-persistent nftables curl socat xz-utils \
+export DEBIAN_FRONTEND=noninteractive
+apt-get install -y --no-install-recommends iptables iptables-persistent nftables curl socat xz-utils \
   wget apt-transport-https gnupg dnsutils lsb-release cron bash-completion chrony
 timedatectl set-ntp true
 systemctl enable --now chrony 2>/dev/null || systemctl enable --now chronyd
