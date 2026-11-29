@@ -33,6 +33,7 @@ BLUE='\033[0;34m'
 PURPLE='\033[0;35m'
 CYAN='\033[0;36m'
 LIGHT='\033[0;37m'
+export DEBIAN_FRONTEND=noninteractive
 # Link Hosting Kalian Untuk Ssh Vpn
 akbarvpn="raw.githubusercontent.com/kurosakitg/autoset/master/ssh"
 # Link Hosting Kalian Untuk Sstp
@@ -230,8 +231,9 @@ echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━�
 echo -e "\E[44;1;39m          ⇱ SCRIPT BY KurosakiTG ⇲          \E[0m"
 echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m${NC}"
 echo -e ""
-apt-get update -y >/dev/null 2>&1
-apt-get install -y git curl wget ca-certificates python3 python3-pip python-is-python3 >/dev/null 2>&1
+apt-get -o Acquire::Languages=none update -y >/dev/null 2>&1
+date +%s > /root/.autoset-apt-updated
+apt-get -o Acquire::Languages=none install -y --no-install-recommends git curl wget ca-certificates python3 python3-pip python-is-python3 >/dev/null 2>&1
 sleep 1
 MYIP=$(wget -qO- ipv4.icanhazip.com);
 echo "Checking VPS"
