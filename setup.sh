@@ -54,6 +54,174 @@ akbarvpnnnnnnnnn="raw.githubusercontent.com/kurosakitg/autoset/master/websocket"
 # Link Hosting Kalian Untuk Ohp
 akbarvpnnnnnnnnnn="raw.githubusercontent.com/kurosakitg/autoset/master/ohp"
 
+AUTOSET_BASE="https://raw.githubusercontent.com/KurosakiTG/autoset/master"
+INSTALL_STATUS=0
+
+# Complete list of commands installed into /usr/bin by the individual
+# installers and menus. Installing them here guarantees that menu, setmenu,
+# addhost, certv2ray, etc. exist even if one installer exits early.
+COMMAND_MANIFEST="$(cat <<'EOF'
+badvpn-udpgw ssh/badvpn-udpgw64
+addhost ssh/addhost.sh
+slhost ssh/slhost.sh
+about ssh/about.sh
+limitspeed ssh/limitspeed.sh
+menu update/menu.sh
+addssh ssh/addssh.sh
+trialssh ssh/trialssh.sh
+delssh ssh/delssh.sh
+member ssh/member.sh
+delexp ssh/delexp.sh
+cekssh ssh/cekssh.sh
+restart ssh/restart.sh
+speedtest ssh/speedtest_cli.py
+info ssh/info.sh
+ram ssh/ram.sh
+renewssh ssh/renewssh.sh
+autokill ssh/autokill.sh
+ceklim ssh/ceklim.sh
+tendang ssh/tendang.sh
+clearlog ssh/clearlog.sh
+changeport ssh/changeport.sh
+portovpn ssh/portovpn.sh
+portwg ssh/portwg.sh
+porttrojan ssh/porttrojan.sh
+portsstp ssh/portsstp.sh
+portsquid ssh/portsquid.sh
+portvlm ssh/portvlm.sh
+xp ssh/xp.sh
+swapkvm ssh/swapkvm.sh
+addvmess xray/addv2ray.sh
+addvless xray/addvless.sh
+addtrojan xray/addtrojan.sh
+addgrpc xray/addgrpc.sh
+cekgrpc xray/cekgrpc.sh
+delgrpc xray/delgrpc.sh
+renewgrpc xray/renewgrpc.sh
+delvmess xray/delv2ray.sh
+delvless xray/delvless.sh
+deltrojan xray/deltrojan.sh
+cekvmess xray/cekv2ray.sh
+cekvless xray/cekvless.sh
+cektrojan xray/cektrojan.sh
+renewvmess xray/renewv2ray.sh
+renewvless xray/renewvless.sh
+renewtrojan xray/renewtrojan.sh
+certv2ray xray/certv2ray.sh
+addtrgo trojango/addtrgo.sh
+deltrgo trojango/deltrgo.sh
+renewtrgo trojango/renewtrgo.sh
+cektrgo trojango/cektrgo.sh
+portsshnontls websocket/portsshnontls.sh
+portsshws websocket/portsshws.sh
+ipsaya update/ipsaya.sh
+sshovpnmenu update/sshovpn.sh
+l2tpmenu update/l2tpmenu.sh
+pptpmenu update/pptpmenu.sh
+sstpmenu update/sstpmenu.sh
+wgmenu update/wgmenu.sh
+ssmenu update/ssmenu.sh
+ssrmenu update/ssrmenu.sh
+vmessmenu update/vmessmenu.sh
+vlessmenu update/vlessmenu.sh
+grpcmenu update/grpcmenu.sh
+grpcupdate update/grpcupdate.sh
+trmenu update/trmenu.sh
+trgomenu update/trgomenu.sh
+setmenu update/setmenu.sh
+slowdnsmenu update/slowdnsmenu.sh
+running update/running.sh
+updatemenu update/updatemenu.sh
+sl-fix sslh-fix/sl-fix
+sslh-fix-reboot sslh-fix/sslh-fix-reboot.sh
+m-tcp update/m-tcp.sh
+m-dns update/m-dns.sh
+install-sldns SLDNS/install-sldns
+xray-grpc grpc/xray-grpc.sh
+addwg wireguard/addwg.sh
+delwg wireguard/delwg.sh
+renewwg wireguard/renewwg.sh
+addsstp sstp/addsstp.sh
+delsstp sstp/delsstp.sh
+ceksstp sstp/ceksstp.sh
+renewsstp sstp/renewsstp.sh
+ssr ssr/ssrmu.sh
+addssr ssr/addssr.sh
+delssr ssr/delssr.sh
+renewssr ssr/renewssr.sh
+addss shadowsocks/addss.sh
+delss shadowsocks/delss.sh
+cekss shadowsocks/cekss.sh
+renewss shadowsocks/renewss.sh
+addl2tp ipsec/addl2tp.sh
+dell2tp ipsec/dell2tp.sh
+addpptp ipsec/addpptp.sh
+delpptp ipsec/delpptp.sh
+renewpptp ipsec/renewpptp.sh
+renewl2tp ipsec/renewl2tp.sh
+EOF
+)"
+
+log_line() {
+	echo "$*" | tee -a /root/log-install.txt
+}
+
+fetch_file() {
+	local url="$1"
+	local dest="$2"
+	wget -q --tries=3 -O "${dest}" "${url}"
+}
+
+run_installer() {
+	local name="$1"
+	local label="$2"
+	local url="$3"
+	local dest="/root/${name}"
+	local rc=0
+
+	log_line ""
+	log_line ">>> ${label}"
+	if ! fetch_file "${url}" "${dest}"; then
+		log_line "ERROR: failed to download ${label}"
+		INSTALL_STATUS=1
+		return 1
+	fi
+	chmod +x "${dest}"
+
+	if bash "${dest}"; then
+		log_line "<<< ${label}: done"
+	else
+		rc=$?
+		log_line "ERROR: ${label} failed with exit code ${rc}"
+		INSTALL_STATUS=1
+		return "${rc}"
+	fi
+}
+
+install_all_commands() {
+	local failed=0
+	local cmd
+	local path
+
+	log_line ""
+	log_line ">>> Installing menu and management commands into /usr/bin"
+	while read -r cmd path; do
+		[[ -z "${cmd}" || "${cmd}" == \#* ]] && continue
+		if fetch_file "${AUTOSET_BASE}/${path}" "/usr/bin/${cmd}" && chmod +x "/usr/bin/${cmd}"; then
+			log_line "  installed ${cmd}"
+		else
+			log_line "  ERROR: failed to install ${cmd} from ${path}"
+			failed=1
+		fi
+	done <<< "${COMMAND_MANIFEST}"
+
+	if [[ "${failed}" -ne 0 ]]; then
+		INSTALL_STATUS=1
+	fi
+	return "${failed}"
+}
+
+cd /root
 
 # Getting
 echo -e ""
@@ -76,41 +244,43 @@ exit 0
 fi
 mkdir /var/lib/crot;
 echo "IP=" >> /var/lib/crot/ipvps.conf
-wget https://${akbarvpn}/slhost.sh && chmod +x slhost.sh && ./slhost.sh
-#install xray
-wget https://${akbarvpnnnnnn}/ins-xray.sh && chmod +x ins-xray.sh && screen -S xray ./ins-xray.sh
-#install ssh ovpn
-wget https://${akbarvpn}/ssh-vpn.sh && chmod +x ssh-vpn.sh && screen -S ssh-vpn ./ssh-vpn.sh
-wget https://${akbarvpnn}/sstp.sh && chmod +x sstp.sh && screen -S sstp ./sstp.sh
-#install ssr
-wget https://${akbarvpnnn}/ssr.sh && chmod +x ssr.sh && screen -S ssr ./ssr.sh
-wget https://${akbarvpnnnn}/sodosok.sh && chmod +x sodosok.sh && screen -S ss ./sodosok.sh
-#installwg
-wget https://${akbarvpnnnnn}/wg.sh && chmod +x wg.sh && screen -S wg ./wg.sh
-#install L2TP
-wget https://${akbarvpnnnnnnn}/ipsec.sh && chmod +x ipsec.sh && screen -S ipsec ./ipsec.sh
-#wget https://${akbarvpnnnnnnnn}/set-br.sh && chmod +x set-br.sh && ./set-br.sh
-# Websocket
-wget https://${akbarvpnnnnnnnnn}/edu.sh && chmod +x edu.sh && ./edu.sh
-# Ohp Server
-wget https://${akbarvpnnnnnnnnnn}/ohp.sh && chmod +x ohp.sh && ./ohp.sh
-# Install SlowDNS
-wget https://raw.githubusercontent.com/kurosakitg/autoset/master/SLDNS/install-sldns && chmod +x install-sldns && ./install-sldns
+
+log_line ">>> Running installers sequentially; setup.sh will wait for each one."
+run_installer "slhost.sh" "SSH/SlowDNS host setup" "${AUTOSET_BASE}/ssh/slhost.sh"
+run_installer "ins-xray.sh" "Xray" "${AUTOSET_BASE}/xray/ins-xray.sh"
+run_installer "ssh-vpn.sh" "SSH/OpenVPN" "${AUTOSET_BASE}/ssh/ssh-vpn.sh"
+run_installer "sstp.sh" "SSTP" "${AUTOSET_BASE}/sstp/sstp.sh"
+run_installer "ssr.sh" "Shadowsocks-R" "${AUTOSET_BASE}/ssr/ssr.sh"
+run_installer "sodosok.sh" "Shadowsocks" "${AUTOSET_BASE}/shadowsocks/sodosok.sh"
+run_installer "wg.sh" "WireGuard" "${AUTOSET_BASE}/wireguard/wg.sh"
+run_installer "ipsec.sh" "L2TP/IPsec" "${AUTOSET_BASE}/ipsec/ipsec.sh"
+run_installer "edu.sh" "WebSocket" "${AUTOSET_BASE}/websocket/edu.sh"
+run_installer "ohp.sh" "OHP" "${AUTOSET_BASE}/ohp/ohp.sh"
+run_installer "install-sldns" "SlowDNS" "${AUTOSET_BASE}/SLDNS/install-sldns"
+
 # Informasi IP Saya dan Semua Port TCP UDP
-# wget https://raw.githubusercontent.com/kurosakitg/autoset/master/ipsaya.sh && chmod +x ipsaya.sh
+# run_installer "ipsaya.sh" "IP info" "${AUTOSET_BASE}/update/ipsaya.sh"
 #
 # install xray sl-grpc
-# wget https://raw.githubusercontent.com/kurosakitg/autoset/master/grpc/sl-grpc.sh && chmod +x sl-grpc.sh && screen -S sl-grpc ./sl-grpc.sh
+# run_installer "sl-grpc.sh" "Xray SlowDNS gRPC" "${AUTOSET_BASE}/grpc/sl-grpc.sh"
 # install xray grpc
-# wget https://raw.githubusercontent.com/kurosakitg/autoset/master/grpc/xray-grpc.sh && chmod +x xray-grpc.sh && screen -S xray-grpc ./xray-grpc.sh
+# run_installer "xray-grpc.sh" "Xray gRPC" "${AUTOSET_BASE}/grpc/xray-grpc.sh"
 # install shadowsocks plugin
-# wget https://raw.githubusercontent.com/kurosakitg/autoset/master/shadowsocks-plugin/install-ss-plugin.sh && chmod +x install-ss-plugin.sh && ./install-ss-plugin.sh
- 
+# run_installer "install-ss-plugin.sh" "Shadowsocks plugin" "${AUTOSET_BASE}/shadowsocks-plugin/install-ss-plugin.sh"
+
+install_all_commands
+
+if [[ "${INSTALL_STATUS}" -ne 0 ]]; then
+	log_line ""
+	log_line "WARNING: one or more installers or command downloads failed."
+	log_line "The menu commands were still installed where possible. Check /root/log-install.txt."
+fi
 
 rm -f /root/ssh-vpn.sh
 rm -f /root/sstp.sh
 rm -f /root/wg.sh
 rm -f /root/ss.sh
+rm -f /root/sodosok.sh
 rm -f /root/ssr.sh
 rm -f /root/ins-xray.sh
 rm -f /root/ipsec.sh
@@ -197,4 +367,3 @@ echo "$BGreen Auto reboot 10 Sec $NC"
 sleep 10
 rm -f setup.sh
 reboot
-
