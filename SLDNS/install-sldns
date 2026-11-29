@@ -4,8 +4,17 @@
 # ===============================================
 wget https://raw.githubusercontent.com/SETANTAZVPN/AutoScriptXray/master/udp-custom/slowdns/slowdns.sh && chmod +x slowdns.sh && ./slowdns.sh
 nameserver=$(cat /root/nsdomain)
-apt-get update -y
-apt-get install -y python3 python3-dnslib iproute2 net-tools dnsutils golang \
+# Refresh package lists only when setup did not already do it recently.
+autoset_apt_update() {
+	export DEBIAN_FRONTEND=noninteractive
+	if [[ -f /root/.autoset-apt-updated ]] && find /root/.autoset-apt-updated -mmin -1440 >/dev/null 2>&1; then
+		return 0
+	fi
+	apt-get -o Acquire::Languages=none update -y
+	date +%s > /root/.autoset-apt-updated
+}
+autoset_apt_update
+apt-get install -y --no-install-recommends python3 python3-dnslib iproute2 net-tools dnsutils golang \
   git curl wget ncurses-bin screen cron iptables nftables whois dropbear \
   pwgen php jq sudo gnutls-bin plocate dh-make libaudit-dev build-essential \
   dos2unix debconf-utils
