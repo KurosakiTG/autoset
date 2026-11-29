@@ -64,8 +64,17 @@ fi
 else
 # Use the distro Libreswan package on Debian 11/12 and Ubuntu 22/24. The old
 # 3.32 source build does not compile against modern OpenSSL/kernels.
-apt-get update -y
-apt-get -y install openssl iptables iptables-persistent nftables \
+# Refresh package lists only when setup did not already do it recently.
+autoset_apt_update() {
+	export DEBIAN_FRONTEND=noninteractive
+	if [[ -f /root/.autoset-apt-updated ]] && find /root/.autoset-apt-updated -mmin -1440 >/dev/null 2>&1; then
+		return 0
+	fi
+	apt-get -o Acquire::Languages=none update -y
+	date +%s > /root/.autoset-apt-updated
+}
+autoset_apt_update
+apt-get install -y --no-install-recommends openssl iptables iptables-persistent nftables \
   libreswan ppp xl2tpd pptpd
 fi
 
