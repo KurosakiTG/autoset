@@ -45,8 +45,17 @@ SERVER_PUB_NIC=$(ip -o $ANU -4 route show to default | awk '{print $5}');
 # Install WireGuard tools and module
 # Debian 11/12 and Ubuntu 22/24 ship the WireGuard kernel module, so no
 # unstable repo, DKMS package, or custom headers are required.
-apt-get update -y
-apt-get install -y wireguard-tools iptables iptables-persistent nftables
+# Refresh package lists only when setup did not already do it recently.
+autoset_apt_update() {
+	export DEBIAN_FRONTEND=noninteractive
+	if [[ -f /root/.autoset-apt-updated ]] && find /root/.autoset-apt-updated -mmin -1440 >/dev/null 2>&1; then
+		return 0
+	fi
+	apt-get -o Acquire::Languages=none update -y
+	date +%s > /root/.autoset-apt-updated
+}
+autoset_apt_update
+apt-get install -y --no-install-recommends wireguard-tools iptables iptables-persistent nftables
 # Make sure the directory exists (this does not seem the be the case on fedora)
 mkdir /etc/wireguard >/dev/null 2>&1
 
