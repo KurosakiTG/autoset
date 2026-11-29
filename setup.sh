@@ -34,6 +34,7 @@ PURPLE='\033[0;35m'
 CYAN='\033[0;36m'
 LIGHT='\033[0;37m'
 export DEBIAN_FRONTEND=noninteractive
+export SYSTEMD_PAGER=cat
 # Link Hosting Kalian Untuk Ssh Vpn
 akbarvpn="raw.githubusercontent.com/kurosakitg/autoset/master/ssh"
 # Link Hosting Kalian Untuk Sstp
