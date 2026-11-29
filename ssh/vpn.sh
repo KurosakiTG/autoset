@@ -23,7 +23,7 @@ MYIP2="s/xxxxxxxxx/$MYIP/g";
 ANU=$(ip -o $ANU -4 route show to default | awk '{print $5}');
 
 # Install OpenVPN dan Easy-RSA
-apt-get install -y openvpn easy-rsa unzip openssl iptables iptables-persistent nftables
+apt-get install -y --no-install-recommends openvpn easy-rsa unzip openssl iptables iptables-persistent nftables
 mkdir -p /etc/openvpn/server/easy-rsa/
 cd /etc/openvpn/
 wget https://${akbarvpn}/vpn.zip

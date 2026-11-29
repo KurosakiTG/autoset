@@ -90,15 +90,23 @@ systemctl start rc-local.service
 echo 1 > /proc/sys/net/ipv6/conf/all/disable_ipv6
 sed -i '$ i\echo 1 > /proc/sys/net/ipv6/conf/all/disable_ipv6' /etc/rc.local
 
-#update
-apt update -y
+# Refresh package lists only when setup did not already do it recently.
+autoset_apt_update() {
+	export DEBIAN_FRONTEND=noninteractive
+	if [[ -f /root/.autoset-apt-updated ]] && find /root/.autoset-apt-updated -mmin -1440 >/dev/null 2>&1; then
+		return 0
+	fi
+	apt-get -o Acquire::Languages=none update -y
+	date +%s > /root/.autoset-apt-updated
+}
+autoset_apt_update
 apt upgrade -y
 apt dist-upgrade -y
 apt-get remove --purge ufw firewalld -y
 apt-get remove --purge exim4 -y
 
 # install wget, curl and base tools (Debian 11/12 + Ubuntu 22/24)
-apt-get install -y wget curl ca-certificates iproute2 net-tools \
+apt-get install -y --no-install-recommends wget curl ca-certificates iproute2 net-tools \
   ruby make cmake coreutils rsyslog zip unzip nano sed gnupg bc jq \
   apt-transport-https build-essential dirmngr libxml-parser-perl neofetch \
   git lsof libsqlite3-dev zlib1g-dev gcc g++ libreadline-dev libssl-dev \
@@ -111,14 +119,14 @@ ln -fs /usr/share/zoneinfo/Asia/Jakarta /etc/localtime
 sed -i 's/AcceptEnv/#AcceptEnv/g' /etc/ssh/sshd_config
 
 # install
-apt-get install -y bzip2 gzip coreutils screen rsyslog iftop htop zip unzip \
+apt-get install -y --no-install-recommends bzip2 gzip coreutils screen rsyslog iftop htop zip unzip \
   curl nano sed gnupg bc apt-transport-https build-essential dirmngr \
   libxml-parser-perl neofetch git lsof
 echo "clear" >> .profile
 echo "neofetch" >> .profile
 
 # install webserver
-apt-get install -y nginx php-fpm php-cli php-mysql libxml-parser-perl
+apt-get install -y --no-install-recommends nginx php-fpm php-cli php-mysql libxml-parser-perl
 rm -f /etc/nginx/sites-enabled/default /etc/nginx/sites-available/default
 curl -fsSL https://${akbarvpn}/nginx.conf -o /etc/nginx/nginx.conf
 curl -fsSL https://${akbarvpn}/vps.conf -o /etc/nginx/conf.d/vps.conf
@@ -161,7 +169,7 @@ echo "Port 42" >> /etc/ssh/sshd_config
 sshd -t && (systemctl restart ssh 2>/dev/null || systemctl restart sshd)
 
 # install dropbear
-apt-get install -y dropbear
+apt-get install -y --no-install-recommends dropbear
 sed -i 's/NO_START=1/NO_START=0/g' /etc/default/dropbear
 sed -i 's/DROPBEAR_PORT=22/DROPBEAR_PORT=143/g' /etc/default/dropbear
 sed -i 's/DROPBEAR_EXTRA_ARGS=/DROPBEAR_EXTRA_ARGS="-p 109 -p 1153"/g' /etc/default/dropbear
@@ -172,14 +180,14 @@ systemctl restart dropbear
 
 # install squid (proxy dah nyala tod)
 cd
-apt-get install -y squid
+apt-get install -y --no-install-recommends squid
 curl -fsSL "https://${akbarvpn}/squid3.conf" -o /etc/squid/squid.conf
 sed -i $MYIP2 /etc/squid/squid.conf
 systemctl enable --now squid
 systemctl restart squid
 
 # Install SSLH
-apt-get install -y sslh
+apt-get install -y --no-install-recommends sslh
 
 cat > /etc/default/sslh <<-END
 RUN=yes
@@ -191,7 +199,7 @@ systemctl enable --now sslh
 systemctl restart sslh
 
 # setting vnstat
-apt-get install -y vnstat libsqlite3-dev
+apt-get install -y --no-install-recommends vnstat libsqlite3-dev
 systemctl enable --now vnstat
 systemctl restart vnstat
 wget https://humdi.net/vnstat/vnstat-2.6.tar.gz
@@ -208,7 +216,7 @@ rm -f /root/vnstat-2.6.tar.gz
 rm -rf /root/vnstat-2.6
 
 # install stunnel (distro package; keeps the stunnel5 command/service name)
-apt-get install -y stunnel4
+apt-get install -y --no-install-recommends stunnel4
 mkdir -p /etc/stunnel5
 
 # Download Config Stunnel5
