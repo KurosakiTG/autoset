@@ -1,21 +1,14 @@
 #!/bin/bash
-# ==========================================
-# Color
-RED='\033[0;31m'
-NC='\033[0m'
-GREEN='\033[0;32m'
-ORANGE='\033[0;33m'
-BLUE='\033[0;34m'
-PURPLE='\033[0;35m'
-CYAN='\033[0;36m'
-LIGHT='\033[0;37m'
-# ==========================================
-# Getting
-MYIP=$(wget -qO- ipv4.icanhazip.com);
-echo "Checking VPS"
-clear
-read -rp "Domain/Host : " -e domain
-echo "IP=$domain" >>/var/lib/crot/ipvps.conf
-rm -rf /etc/xray/domain
-echo $domain > /etc/xray/domain
-certv2ray
+# Add or change the VPS domain, then issue its certificate.
+if [[ ! -x /usr/bin/setdomain ]]; then
+	echo "ERROR: /usr/bin/setdomain is missing. Reinstall the menu commands first." >&2
+	exit 1
+fi
+
+/usr/bin/setdomain || exit 1
+
+if [[ -x /usr/bin/certv2ray ]]; then
+	/usr/bin/certv2ray
+else
+	echo "WARNING: certv2ray is missing; certificate was not issued." >&2
+fi

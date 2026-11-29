@@ -301,6 +301,7 @@ netfilter-persistent reload
 cd /usr/bin
 wget -O addhost "https://${akbarvpn}/addhost.sh"
 wget -O slhost "https://${akbarvpn}/slhost.sh"
+wget -O setdomain "https://${akbarvpn}/setdomain.sh"
 wget -O about "https://${akbarvpn}/about.sh"
 wget -O limitspeed "https://${akbarvpn}/limitspeed.sh"
 wget -O menu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/menu.sh"
@@ -397,6 +398,7 @@ chmod +x portsshnontls
 chmod +x portsshws
 
 chmod +x slhost
+chmod +x setdomain
 chmod +x addhost
 chmod +x menu
 chmod +x addssh
