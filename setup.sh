@@ -64,6 +64,7 @@ COMMAND_MANIFEST="$(cat <<'EOF'
 badvpn-udpgw ssh/badvpn-udpgw64
 addhost ssh/addhost.sh
 slhost ssh/slhost.sh
+setdomain ssh/setdomain.sh
 about ssh/about.sh
 limitspeed ssh/limitspeed.sh
 menu update/menu.sh
@@ -246,7 +247,7 @@ mkdir /var/lib/crot;
 echo "IP=" >> /var/lib/crot/ipvps.conf
 
 log_line ">>> Running installers sequentially; setup.sh will wait for each one."
-run_installer "slhost.sh" "SSH/SlowDNS host setup" "${AUTOSET_BASE}/ssh/slhost.sh"
+run_installer "setdomain.sh" "Domain setup (manual DNS)" "${AUTOSET_BASE}/ssh/setdomain.sh"
 run_installer "ins-xray.sh" "Xray" "${AUTOSET_BASE}/xray/ins-xray.sh"
 run_installer "ssh-vpn.sh" "SSH/OpenVPN" "${AUTOSET_BASE}/ssh/ssh-vpn.sh"
 run_installer "sstp.sh" "SSTP" "${AUTOSET_BASE}/sstp/sstp.sh"
