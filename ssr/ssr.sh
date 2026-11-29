@@ -84,7 +84,8 @@ if [[ ${OS} == "centos" ]]; then
 else
 	# Python 2 is gone on Debian 11/12 and Ubuntu 22/24. Use Python 3 and
 	# convert the upstream Python 2 SSR manager below.
-	apt-get install -y python3 python3-pip python-is-python3 2to3
+	export DEBIAN_FRONTEND=noninteractive
+	apt-get install -y --no-install-recommends python3 python3-pip python-is-python3 2to3
 fi
 }
 Centos_yum(){
@@ -97,8 +98,17 @@ Centos_yum(){
 	fi
 }
 Debian_apt(){
-	apt-get update
-	apt-get install -y vim unzip cron git net-tools iproute2 \
+	# Refresh package lists only when setup did not already do it recently.
+	autoset_apt_update() {
+		export DEBIAN_FRONTEND=noninteractive
+		if [[ -f /root/.autoset-apt-updated ]] && find /root/.autoset-apt-updated -mmin -1440 >/dev/null 2>&1; then
+			return 0
+		fi
+		apt-get -o Acquire::Languages=none update -y
+		date +%s > /root/.autoset-apt-updated
+	}
+	autoset_apt_update
+	apt-get install -y --no-install-recommends vim unzip cron git net-tools iproute2 \
 	  iptables iptables-persistent
 }
 Download_SSR(){
