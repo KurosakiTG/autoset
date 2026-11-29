@@ -51,8 +51,17 @@ commonname=cdn.covid19.go.id
 email=hayuk69@gmail.com
 
 #install sstp
-apt-get update -y
-apt-get install -y build-essential cmake gcc git libpcre2-dev libssl-dev \
+# Refresh package lists only when setup did not already do it recently.
+autoset_apt_update() {
+	export DEBIAN_FRONTEND=noninteractive
+	if [[ -f /root/.autoset-apt-updated ]] && find /root/.autoset-apt-updated -mmin -1440 >/dev/null 2>&1; then
+		return 0
+	fi
+	apt-get -o Acquire::Languages=none update -y
+	date +%s > /root/.autoset-apt-updated
+}
+autoset_apt_update
+apt-get install -y --no-install-recommends build-essential cmake gcc git libpcre2-dev libssl-dev \
   liblua5.1-0-dev ppp linux-headers-$(uname -r)
 rm -rf /opt/accel-ppp-code
 git clone https://github.com/accel-ppp/accel-ppp.git /opt/accel-ppp-code
