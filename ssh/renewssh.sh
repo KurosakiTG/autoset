@@ -24,7 +24,10 @@ Expiration_Display=$(date -u --date="1970-01-01 $Expire_On sec GMT" '+%d %b %Y')
 passwd -u $User
 usermod -e  $Expiration $User
 egrep "^$User" /etc/passwd >/dev/null
-echo -e "$Pass\n$Pass\n"|passwd $User &> /dev/null
+if ! echo -e "${Pass}\n${Pass}\n" | passwd "${User}" >/dev/null 2>&1; then
+	echo "ERROR: failed to set password for ${User}; check /etc/pam.d/common-password" >&2
+	exit 1
+fi
 clear
 echo -e ""
 echo -e "========================================"

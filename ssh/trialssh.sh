@@ -37,7 +37,10 @@ useradd -e `date -d "$masaaktif days" +"%Y-%m-%d"` -s /bin/false -M $Login
 exp="$(chage -l $Login | grep "Account expires" | awk -F": " '{print $2}')"
 hariini=`date -d "0 days" +"%Y-%m-%d"`
 expi=`date -d "$masaaktif days" +"%Y-%m-%d"`
-echo -e "$Pass\n$Pass\n"|passwd $Login &> /dev/null
+if ! echo -e "${Pass}\n${Pass}\n" | passwd "${Login}" >/dev/null 2>&1; then
+	echo "ERROR: failed to set password for ${Login}; check /etc/pam.d/common-password" >&2
+	exit 1
+fi
 echo -e ""
 echo -e "Informasi Trial SSH & OpenVPN"
 echo -e "================================"

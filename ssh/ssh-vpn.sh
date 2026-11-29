@@ -42,9 +42,15 @@ organizationalunit=Muda
 commonname=Sange
 email=admin@givpn.my.id
 
-# simple password minimal
-wget -O /etc/pam.d/common-password "https://${akbarvpn}/password"
-chmod +x /etc/pam.d/common-password
+# Restore a known-good PAM password stack. Do not fetch this from the
+# network: an empty file or a 404 page here silently breaks passwd for every
+# SSH/OpenVPN/Dropbear account created by the menus.
+cat > /etc/pam.d/common-password <<'EOF'
+password	[success=1 default=ignore]	pam_unix.so obscure sha512
+password	requisite			pam_deny.so
+password	required			pam_permit.so
+EOF
+chmod 644 /etc/pam.d/common-password
 
 # go to root
 cd
