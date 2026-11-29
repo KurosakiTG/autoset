@@ -20,6 +20,7 @@ OS=$ID
 ver=$VERSION_ID
 
 #Install_Packages
+export DEBIAN_FRONTEND=noninteractive
 echo "#############################################"
 echo "install package..."
 apt-get install --no-install-recommends build-essential autoconf libtool \
@@ -31,7 +32,7 @@ echo "#############################################"
 #Install_Shadowsocks_libev
 echo "#############################################"
 echo "Install Shadowsocks-libev..."
-apt-get install -y shadowsocks-libev simple-obfs
+apt-get install -y --no-install-recommends shadowsocks-libev simple-obfs
 echo "Install Shadowsocks-libev done."
 echo "#############################################"
 
