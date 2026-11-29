@@ -16,14 +16,28 @@ echo start
 sleep 0.5
 source /var/lib/crot/ipvps.conf
 domain=$(cat /etc/xray/domain)
-sudo lsof -t -i tcp:80 -s tcp:listen | sudo xargs kill
+sudo lsof -t -i tcp:80 -s tcp:listen | sudo xargs -r kill
 cd /root/
 wget -O acme.sh https://raw.githubusercontent.com/acmesh-official/acme.sh/master/acme.sh
 bash acme.sh --install
-rm acme.sh
+rm -f acme.sh
 cd .acme.sh
 echo "starting...., Port 80 will be stopped during the Cert install process"
 bash acme.sh --register-account -m givpn11@gmail.com
-bash acme.sh --issue --standalone -d $domain --force
-bash acme.sh --installcert -d $domain --fullchainpath /etc/xray/xray.crt --keypath /etc/xray/xray.key
+
+# Only force reissue when explicitly asked: certv2ray --force.
+# Repeated forced requests cause CA rate limits and the acme.sh error
+# "retry value is too large".
+issue_args=(--issue --standalone -d "${domain}")
+if [[ "${1:-}" == "--force" ]]; then
+	issue_args+=(--force)
+fi
+if ! bash acme.sh "${issue_args[@]}"; then
+	echo "ERROR: certificate issuance failed for ${domain}." >&2
+	echo "If the error says 'retry value is too large', the CA is rate-limiting" >&2
+	echo "this domain/IP. Wait for Retry-After, use another domain, or run:" >&2
+	echo "  cd /root/.acme.sh && bash acme.sh --issue --standalone -d ${domain} --debug" >&2
+	exit 1
+fi
+bash acme.sh --installcert -d "${domain}" --fullchainpath /etc/xray/xray.crt --keypath /etc/xray/xray.key
 

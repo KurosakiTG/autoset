@@ -43,15 +43,30 @@ chmod +x /usr/local/bin/xray
 # Make Folder XRay
 mkdir -p /var/log/xray/
 
-sudo lsof -t -i tcp:80 -s tcp:listen | sudo xargs kill
+sudo lsof -t -i tcp:80 -s tcp:listen | sudo xargs -r kill
 cd /root/
-wget https://raw.githubusercontent.com/acmesh-official/acme.sh/master/acme.sh
+wget -O acme.sh https://raw.githubusercontent.com/acmesh-official/acme.sh/master/acme.sh
 bash acme.sh --install
-rm acme.sh
+rm -f acme.sh
 cd .acme.sh
 bash acme.sh --register-account -m admin@givpn.my.id
-bash acme.sh --issue --standalone -d $domain --force
-bash acme.sh --installcert -d $domain --fullchainpath /etc/xray/xray.crt --keypath /etc/xray/xray.key
+
+# Do not force a new certificate on every install run. Repeated forced
+# requests hit Let's Encrypt rate limits, and acme.sh then aborts with
+# "retry value is too large" when the CA returns Retry-After > 600 seconds.
+if [[ -s /etc/xray/xray.crt && -s /etc/xray/xray.key ]] &&
+   bash acme.sh --list 2>/dev/null | awk -v d="${domain}" '$1 == d { found = 1 } END { exit !found }'; then
+	echo "Existing certificate for ${domain} found; skipping issuance."
+else
+	if ! bash acme.sh --issue --standalone -d "${domain}"; then
+		echo "ERROR: certificate issuance failed for ${domain}." >&2
+		echo "The CA is likely rate-limiting this domain/IP. Wait for the Retry-After" >&2
+		echo "period, use another domain, or run this for details:" >&2
+		echo "  cd /root/.acme.sh && bash acme.sh --issue --standalone -d ${domain} --debug" >&2
+		exit 1
+	fi
+fi
+bash acme.sh --installcert -d "${domain}" --fullchainpath /etc/xray/xray.crt --keypath /etc/xray/xray.key
 
 systemctl start squid 2>/dev/null || true
 uuid7=$(cat /proc/sys/kernel/random/uuid)
