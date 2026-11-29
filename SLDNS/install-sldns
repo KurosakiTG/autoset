@@ -29,6 +29,7 @@ cd
 echo "Port 3369" >> /etc/ssh/sshd_config
 echo "Port 2269" >> /etc/ssh/sshd_config
 sed -i 's/#AllowTcpForwarding yes/AllowTcpForwarding yes/g' /etc/ssh/sshd_config
+systemctl restart ssh 2>/dev/null || systemctl restart sshd 2>/dev/null || true
 rm -rf /etc/slowdns
 mkdir -m 700 /etc/slowdns
 wget -q -O /etc/slowdns/sldns-server "https://raw.githubusercontent.com/KurosakiTG/autoset/master/SLDNS/sldns-server"
