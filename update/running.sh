@@ -98,6 +98,7 @@ osslh=$(systemctl status sslh | grep Active | awk '{print $3}' | cut -d "(" -f2 
 ohp=$(systemctl status dropbear-ohp | grep Active | awk '{print $3}' | cut -d "(" -f2 | cut -d ")" -f1)
 ohq=$(systemctl status openvpn-ohp | grep Active | awk '{print $3}' | cut -d "(" -f2 | cut -d ")" -f1)
 ohr=$(systemctl status ssh-ohp | grep Active | awk '{print $3}' | cut -d "(" -f2 | cut -d ")" -f1)
+iodine_status=$(systemctl is-active iodined 2>/dev/null || true)
 
 # COLOR VALIDATION
 RED='\033[0;31m'
@@ -397,5 +398,13 @@ echo -e "❇️ OHP Dropbear            :$sohp"
 echo -e "❇️ OHP OpenVPN             :$sohq"
 echo -e "❇️ OHP SSH                 :$sohr"
 echo -e "❇️ SSL / SSH Multiplexer   :$sosslh"
+if [[ -f /etc/systemd/system/iodined.service ]]; then
+  if [[ "${iodine_status}" == "active" ]]; then
+    status_iodine=" ${GREEN}Running ${NC}( No Error )"
+  else
+    status_iodine="${RED}  Not Running ${NC}  ( Error )"
+  fi
+  echo -e "❇️ DNS Tunnel (iodine)     :$status_iodine"
+fi
 echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m${NC}"
 echo ""
