@@ -133,10 +133,6 @@ trmenu update/trmenu.sh
 trgomenu update/trgomenu.sh
 setmenu update/setmenu.sh
 slowdnsmenu update/slowdnsmenu.sh
-dnsmenu update/dnsmenu.sh
-dns-tunnel dns/dns-tunnel
-install-iodine dns/install-iodine
-uninstall-iodine dns/uninstall-iodine
 running update/running.sh
 updatemenu update/updatemenu.sh
 sl-fix sslh-fix/sl-fix
@@ -265,10 +261,6 @@ run_installer "ipsec.sh" "L2TP/IPsec" "${AUTOSET_BASE}/ipsec/ipsec.sh"
 run_installer "edu.sh" "WebSocket" "${AUTOSET_BASE}/websocket/edu.sh"
 run_installer "ohp.sh" "OHP" "${AUTOSET_BASE}/ohp/ohp.sh"
 run_installer "install-sldns" "SlowDNS" "${AUTOSET_BASE}/SLDNS/install-sldns"
-# install-iodine switches the UDP/53 redirect through dns-tunnel, so make sure
-# the toggle exists before the installer runs (the manifest runs later).
-fetch_file "${AUTOSET_BASE}/dns/dns-tunnel" /usr/bin/dns-tunnel && chmod +x /usr/bin/dns-tunnel
-run_installer "install-iodine" "DNS tunnel (iodine, optional)" "${AUTOSET_BASE}/dns/install-iodine"
 
 # Informasi IP Saya dan Semua Port TCP UDP
 # run_installer "ipsaya.sh" "IP info" "${AUTOSET_BASE}/update/ipsaya.sh"
@@ -302,7 +294,6 @@ rm -f /root/ohp.sh
 rm -f /root/install
 rm -f /root/sl-grpc.sh
 rm -f /root/install-sldns
-rm -f /root/install-iodine
 rm -f /root/install-ss-plugin.sh
 # Removed the broken autosett.service block: ssh/set.sh does not exist in this
 # repository, so the old code wrote a 404 page to /etc/set.sh and created a
