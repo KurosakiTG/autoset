@@ -59,10 +59,6 @@ wget -O trmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/upda
 wget -O trgomenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/trgomenu.sh"
 wget -O setmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/setmenu.sh"
 wget -O slowdnsmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/slowdnsmenu.sh"
-wget -O dnsmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/dns/dnsmenu.sh"
-wget -O dns-tunnel "https://raw.githubusercontent.com/kurosakitg/autoset/master/dns/dns-tunnel"
-wget -O install-iodine "https://raw.githubusercontent.com/kurosakitg/autoset/master/dns/install-iodine"
-wget -O uninstall-iodine "https://raw.githubusercontent.com/kurosakitg/autoset/master/dns/uninstall-iodine"
 wget -O running "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/running.sh"
 wget -O updatemenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/updatemenu.sh"
 wget -O slhost "https://raw.githubusercontent.com/kurosakitg/autoset/master/ssh/slhost.sh"
@@ -96,10 +92,6 @@ chmod +x trmenu
 chmod +x trgomenu
 chmod +x setmenu
 chmod +x slowdnsmenu
-chmod +x dnsmenu
-chmod +x dns-tunnel
-chmod +x install-iodine
-chmod +x uninstall-iodine
 chmod +x running
 chmod +x updatemenu
 clear
