@@ -19,10 +19,15 @@ NET_BITS=24
 PORT=5311
 
 INTERACTIVE=1
-for arg in "$@"; do
-	case "${arg}" in
+ZONE_OVERRIDE=""
+NS_TARGET=""
+while [[ $# -gt 0 ]]; do
+	case "${1}" in
 		--yes|-y) INTERACTIVE=0 ;;
+		--zone) ZONE_OVERRIDE="${2:-}"; shift ;;
+		--ns) NS_TARGET="${2:-}"; shift ;;
 	esac
+	shift
 done
 
 say() { printf '%s\n' "$*"; }
@@ -97,8 +102,13 @@ BASE="${NS_DOMAIN#ns.}"
 if [[ -z "${BASE}" || "${BASE}" == "${NS_DOMAIN}" ]]; then
 	BASE="$(cat /etc/xray/domain 2>/dev/null || cat /root/domain 2>/dev/null || true)"
 fi
-[[ -n "${BASE}" ]] || die "domain not set; run setdomain first"
-ZONE="i.${BASE}"
+if [[ -n "${ZONE_OVERRIDE}" ]]; then
+	ZONE="${ZONE_OVERRIDE}"
+else
+	[[ -n "${BASE}" ]] || die "domain not set; run setdomain first or pass --zone <tunnel zone>"
+	ZONE="i.${BASE}"
+fi
+[[ -n "${NS_TARGET}" ]] || NS_TARGET="${BASE}"
 
 # ---------------------------------------------------------------------------
 # Password + environment file (never committed, 0600)
@@ -127,7 +137,16 @@ umask 022
 
 # ---------------------------------------------------------------------------
 # Service
+#
+# The Debian/Ubuntu iodine package ships iodined.service masked (a symlink to
+# /dev/null) because it has no zone configured. `cat >` would follow that
+# symlink and write into /dev/null, so remove the mask first.
 # ---------------------------------------------------------------------------
+systemctl stop iodined >/dev/null 2>&1 || true
+systemctl disable iodined >/dev/null 2>&1 || true
+systemctl unmask iodined >/dev/null 2>&1 || true
+rm -f /etc/systemd/system/iodined.service
+
 cat > /etc/systemd/system/iodined.service <<EOF
 [Unit]
 Description=iodine DNS tunnel server (autoset)
@@ -177,7 +196,11 @@ if [[ "$(cat "${STATE_FILE}" 2>/dev/null)" == "iodine" ]]; then
 	dns-tunnel use iodine
 else
 	say ""
-	say "iodine is installed but NOT active. SlowDNS still owns UDP/53."
+	if [[ -f /etc/systemd/system/server-sldns.service ]]; then
+		say "iodine is installed but NOT active. SlowDNS still owns UDP/53."
+	else
+		say "iodine is installed but NOT active. UDP/53 is unchanged."
+	fi
 	if [[ "${INTERACTIVE}" -eq 1 && -t 0 ]]; then
 		read -rp "Switch UDP/53 to iodine now? [y/N]: " _switch
 		case "${_switch:-n}" in
@@ -190,8 +213,11 @@ fi
 cat <<EOF
 
 DNS records to create (manual, no API):
-  A   ${BASE}   -> this VPS IPv4      (already present for the web domain)
-  NS  ${ZONE}      -> ${BASE}
+$(if [[ -n "${NS_TARGET}" ]]; then
+	printf '  A   %s   -> this VPS IPv4\n  NS  %s   -> %s\n' "${NS_TARGET}" "${ZONE}" "${NS_TARGET}"
+else
+	printf '  NS  %s   -> <nameserver host that resolves to this VPS>\n' "${ZONE}"
+fi)
 
 Client (Linux/macOS/OpenWrt, root required):
   iodine -f -P ${PASSWORD} ${ZONE}
