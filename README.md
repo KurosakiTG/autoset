@@ -8,12 +8,12 @@
 
 # Required
 <br>
-- DOMAIN (MUST)/RANDOM from Script<br>
+- DOMAIN (MUST): enter it when setup asks; point its A record to this VPS before continuing<br>
 - Debian 11/12<br>
 - Ubuntu 22.04/24.04 LTS<br>
 - CPU MIN 1 CORE<br>
 - 1GB of RAM<br>
-- Cloudflare DNS helpers read credentials from `/etc/autoset/cloudflare.env` (`CF_ID` and `CF_KEY`, mode `0600`); no keys are stored in the repo<br>
+- DNS records are created manually; no API keys are used or stored<br>
 <br>
 
 # Protocols
@@ -48,6 +48,30 @@
 - OHP OpenVPN             : 8383<br>
 - TrojanGo                : 2087<br>
 <br>
+
+# DNS Tunnel (optional)
+<br>
+SlowDNS and iodine both answer on UDP/53, so only one can be active at a time.
+`dnsmenu` (main menu option 19) installs and switches between them.<br>
+<br>
+- Install: prompted at the end of `setup.sh`, or `install-iodine` any time<br>
+- Switch to iodine: `dns-tunnel use iodine` (UDP/53 -> 5311)<br>
+- Switch back: `dns-tunnel use slowdns` (UDP/53 -> 5300, default)<br>
+- Disable redirect: `dns-tunnel use off`<br>
+- Status: `dns-tunnel status`<br>
+<br>
+iodine needs `/dev/net/tun` on the VPS and **root on the client**. It is a full
+IP tunnel (10.66.66.0/24), so all protocols work. Android clients need root;
+there is no non-root iodine client. The choice is persisted at boot by
+`dns-tunnel-apply.service`, even if `sl-fix` rewrites `/etc/rc.local`.<br>
+<br>
+DNS records for iodine (manual, no API):<br>
+```
+A   example.com     -> VPS IPv4      (already present for the web domain)
+NS  i.example.com   -> example.com
+```
+Do not delegate to `ns.example.com`: SlowDNS already cuts that name, so its A
+record is shadowed by the tunnel zone.<br>
 
 # Service Information
 <br>
