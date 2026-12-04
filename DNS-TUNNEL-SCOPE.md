@@ -214,15 +214,25 @@ internet access.
 
 Unit `iodined.service`:
 ```
-ExecStart=/usr/sbin/iodined -f -c -P <password> -n 10.66.66.0/24 \
-  10.66.66.1 d.example.com
+ExecStart=/usr/sbin/iodined -f -c -P ${IODINE_PASSWORD} -p 5311 \
+  ${IODINE_TUNNEL_IP}/24 ${IODINE_ZONE}
 ```
+`iodined` 0.7.0 takes the tunnel IP as `ip/netmask` (there is no `-n` option).
 Plus:
 ```
 sysctl net.ipv4.ip_forward=1            (/etc/sysctl.d/99-dns-tunnel.conf)
 iptables -t nat -A POSTROUTING -s 10.66.66.0/24 -o <iface> -j MASQUERADE
 ```
 and the same 53→5311 redirect via `dns-tunnel`.
+
+> Packaging gotcha (Ubuntu/Debian): the `iodine` package ships
+> `iodined.service` masked (`/etc/systemd/system/iodined.service -> /dev/null`).
+> `cat >` follows the symlink and writes into `/dev/null`, leaving the unit
+> masked. `install-iodine` stops/disables/unmasks and removes the symlink first.
+
+`install-iodine` accepts `--zone <tunnel zone> --ns <ns target>` for a custom
+delegation (e.g. `--zone ns-eu.example.com --ns example.com`). The NS target
+must already resolve to the VPS; the apex usually does.
 
 ### 5.3 Hard requirements / limits
 

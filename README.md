@@ -55,6 +55,7 @@ SlowDNS and iodine both answer on UDP/53, so only one can be active at a time.
 `dnsmenu` (main menu option 19) installs and switches between them.<br>
 <br>
 - Install: prompted at the end of `setup.sh`, or `install-iodine` any time<br>
+- Custom zone/NS: `install-iodine --zone ns-eu.example.com --ns example.com`<br>
 - Switch to iodine: `dns-tunnel use iodine` (UDP/53 -> 5311)<br>
 - Switch back: `dns-tunnel use slowdns` (UDP/53 -> 5300, default)<br>
 - Disable redirect: `dns-tunnel use off`<br>
@@ -70,8 +71,10 @@ DNS records for iodine (manual, no API):<br>
 A   example.com     -> VPS IPv4      (already present for the web domain)
 NS  i.example.com   -> example.com
 ```
-Do not delegate to `ns.example.com`: SlowDNS already cuts that name, so its A
-record is shadowed by the tunnel zone.<br>
+Do not reuse `ns.example.com` as the iodine zone: SlowDNS already cuts that
+name. Use a different name (e.g. `ns-eu.example.com`). The NS target must
+already resolve to this VPS; the apex is easiest, and no A record is needed for
+the tunnel zone itself.<br>
 
 # Service Information
 <br>
