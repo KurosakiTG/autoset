@@ -69,26 +69,40 @@ main() {
 		case "${choice}" in
 			1)
 				clear
-				install-iodine --yes
+				if command -v install-iodine >/dev/null 2>&1; then
+					install-iodine --yes
+				else
+					echo -e "${RED}install-iodine not found. Run 'updatemenu' first.${NC}"
+				fi
 				pause
 				;;
 			2)
 				clear
 				if ! iodine_installed; then
 					echo -e "${RED}iodine is not installed.${NC}"
+				elif have_dns_tunnel; then
+					dns-tunnel use iodine
 				else
-					have_dns_tunnel && dns-tunnel use iodine
+					echo -e "${RED}Could not install dns-tunnel.${NC}"
 				fi
 				pause
 				;;
 			3)
 				clear
-				have_dns_tunnel && dns-tunnel use slowdns
+				if have_dns_tunnel; then
+					dns-tunnel use slowdns
+				else
+					echo -e "${RED}Could not install dns-tunnel.${NC}"
+				fi
 				pause
 				;;
 			4)
 				clear
-				have_dns_tunnel && dns-tunnel use off
+				if have_dns_tunnel; then
+					dns-tunnel use off
+				else
+					echo -e "${RED}Could not install dns-tunnel.${NC}"
+				fi
 				pause
 				;;
 			5)
@@ -111,7 +125,13 @@ main() {
 				clear
 				read -rp "Remove iodine completely? [y/N]: " _rm
 				case "${_rm:-n}" in
-					y|Y|yes|YES) uninstall-iodine ;;
+					y|Y|yes|YES)
+						if command -v uninstall-iodine >/dev/null 2>&1; then
+							uninstall-iodine
+						else
+							echo -e "${RED}uninstall-iodine not found. Run 'updatemenu' first.${NC}"
+						fi
+						;;
 					*) echo "Cancelled." ;;
 				esac
 				pause
