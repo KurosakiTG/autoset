@@ -18,10 +18,11 @@ echo -e "$yy 8$y. Info Script Auto Install"
 echo -e "$yy 9$y. Install TCP BBR"
 echo -e "$yy 10$y. Activate Port 25"
 echo -e "$yy 11$y. Menu"
-echo -e "$yy 12$y. Exit"
+echo -e "$yy 12$y. Auto Reboot Settings"
+echo -e "$yy 13$y. Exit"
 echo -e "$y-------------------------------------------------------------$wh"
 echo -e ""
-read -p "Select From Options [ 1 - 60 ] : " menu
+read -p "Select From Options [ 1 - 13 ] : " menu
 echo -e ""
 case $menu in
 1)
@@ -61,6 +62,10 @@ clear
 menu
 ;;
 12)
+clear
+autoreboot
+;;
+13)
 clear
 exit
 ;;

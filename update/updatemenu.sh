@@ -24,6 +24,7 @@ rm -rf grpcupdate
 rm -rf trmenu
 rm -rf trgomenu
 rm -rf setmenu
+rm -rf autoreboot
 rm -rf slowdnsmenu
 rm -rf running
 
@@ -58,6 +59,7 @@ wget -O grpcupdate "https://raw.githubusercontent.com/kurosakitg/autoset/master/
 wget -O trmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/trmenu.sh"
 wget -O trgomenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/trgomenu.sh"
 wget -O setmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/setmenu.sh"
+wget -O autoreboot "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/autoreboot.sh"
 wget -O slowdnsmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/slowdnsmenu.sh"
 wget -O running "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/running.sh"
 wget -O updatemenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/updatemenu.sh"
@@ -91,6 +93,7 @@ chmod +x grpcupdate
 chmod +x trmenu
 chmod +x trgomenu
 chmod +x setmenu
+chmod +x autoreboot
 chmod +x slowdnsmenu
 chmod +x running
 chmod +x updatemenu
