@@ -482,13 +482,10 @@ chmod +x cektrgo
 for svc in nginx openvpn cron ssh dropbear fail2ban sslh stunnel5 vnstat squid; do
   systemctl restart "$svc" >/dev/null 2>&1 || true
 done
-echo "0 5 * * * root clearlog && reboot" >> /etc/crontab
 echo "0 0 * * * root xp" >> /etc/crontab
 echo "0 1 * * * root delexp" >> /etc/crontab
 echo "10 4 * * * root clearlog && sslh-fix-reboot" >> /etc/crontab
-echo "0 0 * * * root clearlog && reboot" >> /etc/crontab
-echo "0 12 * * * root clearlog && reboot" >> /etc/crontab
-echo "0 18 * * * root clearlog && reboot" >> /etc/crontab
+# Scheduled reboot is managed by the "autoreboot" command (Settings menu).
 
 
 # remove unnecessary files
