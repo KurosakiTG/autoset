@@ -55,9 +55,10 @@
 - Fail2Ban : [ON]<br>
 - Dflate : [ON]<br>
 - IPtables : [ON]<br>
-- Auto-Reboot : [ON]<br>
+- Auto-Reboot : [Configurable]<br>
 - IPv6 : [OFF]<br>
-- Autoreboot On 05.00 GMT +7<br>
+- Default Auto-Reboot : 05:00 GMT +7 (menu > Settings > Auto Reboot)<br>
+- Auto-Reboot can be disabled or set to custom hour(s) from the Settings menu (option 12)<br>
 - Auto Delete Expired Accounts<br>
 - FEATURE Backup DELETE PERMANENT<br>
 <br>

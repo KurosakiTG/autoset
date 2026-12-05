@@ -132,6 +132,7 @@ grpcupdate update/grpcupdate.sh
 trmenu update/trmenu.sh
 trgomenu update/trgomenu.sh
 setmenu update/setmenu.sh
+autoreboot update/autoreboot.sh
 slowdnsmenu update/slowdnsmenu.sh
 running update/running.sh
 updatemenu update/updatemenu.sh
@@ -274,6 +275,14 @@ run_installer "install-sldns" "SlowDNS" "${AUTOSET_BASE}/SLDNS/install-sldns"
 
 install_all_commands
 
+# Install the default scheduled reboot only on first setup. The Settings menu
+# can change or disable it later without the next update re-enabling it.
+if [ -x /usr/bin/autoreboot ]; then
+	/usr/bin/autoreboot --default >>/root/log-install.txt 2>&1 || true
+else
+	log_line "WARNING: autoreboot command was not installed"
+fi
+
 if [[ "${INSTALL_STATUS}" -ne 0 ]]; then
 	log_line ""
 	log_line "WARNING: one or more installers or command downloads failed."
@@ -356,9 +365,9 @@ echo "   - Timezone                : Asia/Jakarta (GMT +7)"  | tee -a log-instal
 echo "   - Fail2Ban                : [ON]"  | tee -a log-install.txt
 echo "   - Dflate                  : [ON]"  | tee -a log-install.txt
 echo "   - IPtables                : [ON]"  | tee -a log-install.txt
-echo "   - Auto-Reboot             : [ON]"  | tee -a log-install.txt
+echo "   - Auto-Reboot             : [Configurable]"  | tee -a log-install.txt
 echo "   - IPv6                    : [OFF]"  | tee -a log-install.txt
-echo "   - Autoreboot On 05.00 GMT +7" | tee -a log-install.txt
+echo "   - Default Auto-Reboot     : 05:00 GMT +7 (menu > Settings > Auto Reboot)" | tee -a log-install.txt
 echo "   - Autobackup Data" | tee -a log-install.txt
 echo "   - Restore Data" | tee -a log-install.txt
 echo "   - Auto Delete Expired Account" | tee -a log-install.txt
@@ -367,7 +376,19 @@ echo "   - White Label" | tee -a log-install.txt
 echo "   - Installation Log --> /root/log-install.txt"  | tee -a log-install.txt
 echo "----------------------------------------------------------------------------" | tee -a log-install.txt
 echo "   -                Telegram : t.me/neonshield" | tee -a log-install.txt
-echo "$BGreen Auto reboot 10 Sec $NC"
-sleep 10
+echo ""
+echo -e "${BGreen}Installation complete.${NC}"
+echo "Reboot the VPS to finish applying all changes."
+echo "Scheduled auto-reboot can be changed from: menu > Settings > Auto Reboot (option 12)"
 rm -f setup.sh
-reboot
+echo "Press N within 20 seconds to skip the post-install reboot."
+if read -r -t 20 -p "Reboot now? [Y/n]: " REBOOT_NOW; then
+	:
+else
+	echo ""
+fi
+REBOOT_NOW="${REBOOT_NOW:-Y}"
+case "${REBOOT_NOW}" in
+	[Nn]*) echo "Reboot skipped. Run 'reboot' when ready." ;;
+	*) reboot ;;
+esac
