@@ -33,17 +33,8 @@ menu update/menu.sh
 ipsaya update/ipsaya.sh
 sl-fix sslh-fix/sl-fix
 sshovpnmenu update/sshovpn.sh
-l2tpmenu update/l2tpmenu.sh
-pptpmenu update/pptpmenu.sh
-sstpmenu update/sstpmenu.sh
-wgmenu update/wgmenu.sh
-ssmenu update/ssmenu.sh
-ssrmenu update/ssrmenu.sh
 vmessmenu update/vmessmenu.sh
 vlessmenu update/vlessmenu.sh
-xray-grpc grpc/xray-grpc.sh
-grpcmenu update/grpcmenu.sh
-grpcupdate update/grpcupdate.sh
 trmenu update/trmenu.sh
 trgomenu update/trgomenu.sh
 setmenu update/setmenu.sh
@@ -51,6 +42,7 @@ autoreboot update/autoreboot.sh
 slowdnsmenu update/slowdnsmenu.sh
 running update/running.sh
 updatemenu update/updatemenu.sh
+autoset-cleanup update/cleanup-services.sh
 slhost ssh/slhost.sh
 setdomain ssh/setdomain.sh
 EOF
@@ -107,6 +99,27 @@ if [ ! -x "${BIN}/menu" ]; then
 	echo ""
 	echo "Update failed: ${BIN}/menu is missing or not executable."
 	exit 1
+fi
+
+# This release dropped several services. Offer to uninstall the ones that are
+# already present on this server.
+if [ -x "${BIN}/autoset-cleanup" ] && "${BIN}/autoset-cleanup" --detect >/dev/null 2>&1; then
+	echo ""
+	echo "This update no longer includes: L2TP, PPTP, SSTP, WireGuard,"
+	echo "Shadowsocks, ShadowsocksR, Xray gRPC, Squid and OHP."
+	if [ -t 0 ]; then
+		read -r -p "Remove the installed ones now? [Y/n]: " REMOVE_OLD
+	else
+		REMOVE_OLD="n"
+	fi
+	case "${REMOVE_OLD}" in
+		[Nn]*)
+			echo "Old services kept. Run 'autoset-cleanup' later to remove them."
+			;;
+		*)
+			"${BIN}/autoset-cleanup" --yes || true
+			;;
+	esac
 fi
 
 if [ "${warnings}" -ne 0 ]; then
