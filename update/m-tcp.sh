@@ -401,7 +401,7 @@ esac
 detele_kernel(){
 	if [[ "${release}" == "centos" ]]; then
 		rpm_total=`rpm -qa | grep kernel | grep -v "${kernel_version}" | grep -v "noarch" | wc -l`
-		if [ "${rpm_total}" > "1" ]; then
+		if [ "${rpm_total}" -gt 1 ]; then
 			echo -e "Detected ${rpm_total} remaining cores, starting to uninstall..."
 for((integer = 1; integer <= ${rpm_total}; integer++)); do
 rpm_del=`rpm -qa | grep kernel | grep -v "${kernel_version}" | grep -v "noarch" | head -${integer}`
@@ -415,7 +415,7 @@ echo -e "Incorrect number of cores detected, please check!" && exit 1
 		fi
 	elif [[ "${release}" == "debian" || "${release}" == "ubuntu" ]]; then
 		deb_total=`dpkg -l | grep linux-image | awk '{print $2}' | grep -v "${kernel_version}" | wc -l`
-		if [ "${deb_total}" > "1" ]; then
+		if [ "${deb_total}" -gt 1 ]; then
 			echo -e "Detected ${deb_total} remaining kernels, starting to uninstall..."
 for((integer = 1; integer <= ${deb_total}; integer++)); do
 deb_del=`dpkg -l|grep linux-image | awk '{print $2}' | grep -v "${kernel_version}" | head -${integer}`
