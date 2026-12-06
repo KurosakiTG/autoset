@@ -56,62 +56,69 @@ setdomain ssh/setdomain.sh
 EOF
 )"
 
-failed=0
+warnings=0
 
 echo -e "${y}Downloading updates...${wh}"
 while read -r name path; do
 	[ -z "${name}" ] && continue
 
 	if ! wget -q -O "${TMP_DIR}/${name}" "${BASE}/${path}"; then
-		echo "  ERROR: failed to download ${path}"
-		failed=1
+		echo "  ERROR: failed to download ${path} (keeping the old command)"
+		rm -f "${TMP_DIR}/${name}"
+		warnings=1
 		continue
 	fi
 
+	# Some editors save shell scripts with CRLF endings, which Bash rejects.
+	sed -i 's/\r$//' "${TMP_DIR}/${name}" 2>/dev/null || true
+
 	if [ ! -s "${TMP_DIR}/${name}" ]; then
-		echo "  ERROR: downloaded ${path} is empty"
-		failed=1
+		echo "  ERROR: downloaded ${path} is empty (keeping the old command)"
+		rm -f "${TMP_DIR}/${name}"
+		warnings=1
 		continue
 	fi
 
 	if ! bash -n "${TMP_DIR}/${name}" >/dev/null 2>&1; then
-		echo "  ERROR: ${path} contains a shell syntax error"
-		failed=1
+		echo "  ERROR: ${path} contains a shell syntax error (keeping the old command)"
+		rm -f "${TMP_DIR}/${name}"
+		warnings=1
 		continue
 	fi
 done <<< "${COMMANDS}"
 
-if [ "${failed}" -ne 0 ]; then
-	echo ""
-	echo "Update aborted. Existing commands were left unchanged."
-	exit 1
-fi
-
 echo -e "${y}Installing updates...${wh}"
 while read -r name path; do
 	[ -z "${name}" ] && continue
+	[ -f "${TMP_DIR}/${name}" ] || continue
 
 	if ! chmod 755 "${TMP_DIR}/${name}" || ! mv -f "${TMP_DIR}/${name}" "${BIN}/${name}"; then
-		echo "  ERROR: failed to install ${name}"
-		failed=1
+		echo "  ERROR: failed to install ${name} (keeping the old command)"
+		warnings=1
 	fi
 done <<< "${COMMANDS}"
 
-if [ "${failed}" -ne 0 ]; then
+# If menu exists but lost its execute bit, repair that before trying to run it.
+if [ -s "${BIN}/menu" ] && [ ! -x "${BIN}/menu" ]; then
+	chmod 755 "${BIN}/menu" 2>/dev/null || true
+fi
+
+if [ ! -x "${BIN}/menu" ]; then
 	echo ""
-	echo "Update finished with errors. Some commands may not have been replaced."
+	echo "Update failed: ${BIN}/menu is missing or not executable."
 	exit 1
+fi
+
+if [ "${warnings}" -ne 0 ]; then
+	echo ""
+	echo "Update finished with warnings. Some old commands were kept."
+	sleep 3
 fi
 
 clear
 echo -e "${y}                   Update success..${wh}"
 sleep 2
 cd /root 2>/dev/null || cd / 2>/dev/null || true
-
-if [ ! -x "${BIN}/menu" ]; then
-	echo "menu was not installed correctly."
-	exit 1
-fi
 
 rm -rf "${TMP_DIR}"
 trap - EXIT
