@@ -68,7 +68,6 @@ else
 fi
 bash acme.sh --installcert -d "${domain}" --fullchainpath /etc/xray/xray.crt --keypath /etc/xray/xray.key
 
-systemctl start squid 2>/dev/null || true
 uuid7=$(cat /proc/sys/kernel/random/uuid)
 uuid1=$(cat /proc/sys/kernel/random/uuid)
 uuid2=$(cat /proc/sys/kernel/random/uuid)
@@ -273,8 +272,7 @@ cat > /etc/xray/config.json << END
         "kcpSettings": {},
         "wsSettings": {},
         "httpSettings": {},
-        "quicSettings": {},
-        "grpcSettings": {}
+        "quicSettings": {}
       },
       "domain": "$domain"
      }
