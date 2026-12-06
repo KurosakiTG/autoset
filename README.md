@@ -26,26 +26,13 @@
 - SSH Websocket TLS       : 443<br>
 - SSH Websocket HTTP      : 8880<br>
 - Websocket OpenVPN       : 2086<br>
-- Squid Proxy             : 3128, 8080<br>
 - Badvpn                  : 7100, 7200, 7300<br>
 - Nginx                   : 89<br>
-- Wireguard               : 7070<br>
-- L2TP/IPSEC VPN          : 1701<br>
-- PPTP VPN                : 1732<br>
-- SSTP VPN                : 444<br>
-- Shadowsocks-R           : 1443-1543<br>
-- SS-OBFS TLS             : 2443-2543<br>
-- SS-OBFS HTTP            : 3443-3543<br>
 - XRAYS Vmess TLS         : 8443<br>
 - XRAYS Vmess None TLS    : 80<br>
 - XRAYS Vless TLS         : 8443<br>
 - XRAYS Vless None TLS    : 80<br>
 - XRAYS Trojan            : 2083<br>
-- XRAYS VMESS GRPC        : 1180<br>
-- XRAYS VLESS GRPC        : 2280<br>
-- OHP SSH                 : 8181<br>
-- OHP Dropbear            : 8282<br>
-- OHP OpenVPN             : 8383<br>
 - TrojanGo                : 2087<br>
 <br>
 
@@ -72,6 +59,11 @@ apt-get update && apt-get upgrade -y && apt-get dist-upgrade -y && reboot
 ```
 rm -f setup.sh && apt-get update -y && apt-get upgrade -y && apt-get install -y bzip2 gzip coreutils screen curl unzip ca-certificates python3 python-is-python3 && wget https://raw.githubusercontent.com/KurosakiTG/autoset/master/setup.sh && chmod +x setup.sh && sed -i -e 's/\r$//' setup.sh && screen -S setup ./setup.sh
 ```
+
+# Upgrade
+- Run `updatemenu` from the main menu (option 8) to refresh the commands.
+- This release no longer installs L2TP, PPTP, SSTP, WireGuard, Shadowsocks, ShadowsocksR, Xray gRPC, Squid or OHP. On an existing server the updater offers to remove them; you can also run `autoset-cleanup` at any time.
+- SlowDNS and the Xray VMess/VLESS/Trojan services are kept.
 
 # Telegram
 [![Telegram-chat](https://img.shields.io/badge/Chat-Telegram-blue)](https://t.me/NeonShield/)

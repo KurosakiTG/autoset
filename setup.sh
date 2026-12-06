@@ -37,24 +37,12 @@ export DEBIAN_FRONTEND=noninteractive
 export SYSTEMD_PAGER=cat
 # Link Hosting Kalian Untuk Ssh Vpn
 akbarvpn="raw.githubusercontent.com/kurosakitg/autoset/master/ssh"
-# Link Hosting Kalian Untuk Sstp
-akbarvpnn="raw.githubusercontent.com/kurosakitg/autoset/master/sstp"
-# Link Hosting Kalian Untuk Ssr
-akbarvpnnn="raw.githubusercontent.com/kurosakitg/autoset/master/ssr"
-# Link Hosting Kalian Untuk Shadowsocks
-akbarvpnnnn="raw.githubusercontent.com/kurosakitg/autoset/master/shadowsocks"
-# Link Hosting Kalian Untuk Wireguard
-akbarvpnnnnn="raw.githubusercontent.com/kurosakitg/autoset/master/wireguard"
 # Link Hosting Kalian Untuk Xray
 akbarvpnnnnnn="raw.githubusercontent.com/kurosakitg/autoset/master/xray"
-# Link Hosting Kalian Untuk Ipsec
-akbarvpnnnnnnn="raw.githubusercontent.com/kurosakitg/autoset/master/ipsec"
 # Link Hosting Kalian Untuk Backup
 akbarvpnnnnnnnn="raw.githubusercontent.com/kurosakitg/autoset/master/backup"
 # Link Hosting Kalian Untuk Websocket
 akbarvpnnnnnnnnn="raw.githubusercontent.com/kurosakitg/autoset/master/websocket"
-# Link Hosting Kalian Untuk Ohp
-akbarvpnnnnnnnnnn="raw.githubusercontent.com/kurosakitg/autoset/master/ohp"
 
 AUTOSET_BASE="https://raw.githubusercontent.com/KurosakiTG/autoset/master"
 INSTALL_STATUS=0
@@ -87,20 +75,13 @@ tendang ssh/tendang.sh
 clearlog ssh/clearlog.sh
 changeport ssh/changeport.sh
 portovpn ssh/portovpn.sh
-portwg ssh/portwg.sh
 porttrojan ssh/porttrojan.sh
-portsstp ssh/portsstp.sh
-portsquid ssh/portsquid.sh
 portvlm ssh/portvlm.sh
 xp ssh/xp.sh
 swapkvm ssh/swapkvm.sh
 addvmess xray/addv2ray.sh
 addvless xray/addvless.sh
 addtrojan xray/addtrojan.sh
-addgrpc xray/addgrpc.sh
-cekgrpc xray/cekgrpc.sh
-delgrpc xray/delgrpc.sh
-renewgrpc xray/renewgrpc.sh
 delvmess xray/delv2ray.sh
 delvless xray/delvless.sh
 deltrojan xray/deltrojan.sh
@@ -119,16 +100,8 @@ portsshnontls websocket/portsshnontls.sh
 portsshws websocket/portsshws.sh
 ipsaya update/ipsaya.sh
 sshovpnmenu update/sshovpn.sh
-l2tpmenu update/l2tpmenu.sh
-pptpmenu update/pptpmenu.sh
-sstpmenu update/sstpmenu.sh
-wgmenu update/wgmenu.sh
-ssmenu update/ssmenu.sh
-ssrmenu update/ssrmenu.sh
 vmessmenu update/vmessmenu.sh
 vlessmenu update/vlessmenu.sh
-grpcmenu update/grpcmenu.sh
-grpcupdate update/grpcupdate.sh
 trmenu update/trmenu.sh
 trgomenu update/trgomenu.sh
 setmenu update/setmenu.sh
@@ -141,28 +114,7 @@ sslh-fix-reboot sslh-fix/sslh-fix-reboot.sh
 m-tcp update/m-tcp.sh
 m-dns update/m-dns.sh
 install-sldns SLDNS/install-sldns
-xray-grpc grpc/xray-grpc.sh
-addwg wireguard/addwg.sh
-delwg wireguard/delwg.sh
-renewwg wireguard/renewwg.sh
-addsstp sstp/addsstp.sh
-delsstp sstp/delsstp.sh
-ceksstp sstp/ceksstp.sh
-renewsstp sstp/renewsstp.sh
-ssr ssr/ssrmu.sh
-addssr ssr/addssr.sh
-delssr ssr/delssr.sh
-renewssr ssr/renewssr.sh
-addss shadowsocks/addss.sh
-delss shadowsocks/delss.sh
-cekss shadowsocks/cekss.sh
-renewss shadowsocks/renewss.sh
-addl2tp ipsec/addl2tp.sh
-dell2tp ipsec/dell2tp.sh
-addpptp ipsec/addpptp.sh
-delpptp ipsec/delpptp.sh
-renewpptp ipsec/renewpptp.sh
-renewl2tp ipsec/renewl2tp.sh
+autoset-cleanup update/cleanup-services.sh
 EOF
 )"
 
@@ -254,24 +206,11 @@ log_line ">>> Running installers sequentially; setup.sh will wait for each one."
 run_installer "setdomain.sh" "Domain setup (manual DNS)" "${AUTOSET_BASE}/ssh/setdomain.sh"
 run_installer "ins-xray.sh" "Xray" "${AUTOSET_BASE}/xray/ins-xray.sh"
 run_installer "ssh-vpn.sh" "SSH/OpenVPN" "${AUTOSET_BASE}/ssh/ssh-vpn.sh"
-run_installer "sstp.sh" "SSTP" "${AUTOSET_BASE}/sstp/sstp.sh"
-run_installer "ssr.sh" "Shadowsocks-R" "${AUTOSET_BASE}/ssr/ssr.sh"
-run_installer "sodosok.sh" "Shadowsocks" "${AUTOSET_BASE}/shadowsocks/sodosok.sh"
-run_installer "wg.sh" "WireGuard" "${AUTOSET_BASE}/wireguard/wg.sh"
-run_installer "ipsec.sh" "L2TP/IPsec" "${AUTOSET_BASE}/ipsec/ipsec.sh"
 run_installer "edu.sh" "WebSocket" "${AUTOSET_BASE}/websocket/edu.sh"
-run_installer "ohp.sh" "OHP" "${AUTOSET_BASE}/ohp/ohp.sh"
 run_installer "install-sldns" "SlowDNS" "${AUTOSET_BASE}/SLDNS/install-sldns"
 
 # Informasi IP Saya dan Semua Port TCP UDP
 # run_installer "ipsaya.sh" "IP info" "${AUTOSET_BASE}/update/ipsaya.sh"
-#
-# install xray sl-grpc
-# run_installer "sl-grpc.sh" "Xray SlowDNS gRPC" "${AUTOSET_BASE}/grpc/sl-grpc.sh"
-# install xray grpc
-# run_installer "xray-grpc.sh" "Xray gRPC" "${AUTOSET_BASE}/grpc/xray-grpc.sh"
-# install shadowsocks plugin
-# run_installer "install-ss-plugin.sh" "Shadowsocks plugin" "${AUTOSET_BASE}/shadowsocks-plugin/install-ss-plugin.sh"
 
 install_all_commands
 
@@ -290,20 +229,11 @@ if [[ "${INSTALL_STATUS}" -ne 0 ]]; then
 fi
 
 rm -f /root/ssh-vpn.sh
-rm -f /root/sstp.sh
-rm -f /root/wg.sh
-rm -f /root/ss.sh
-rm -f /root/sodosok.sh
-rm -f /root/ssr.sh
 rm -f /root/ins-xray.sh
-rm -f /root/ipsec.sh
 rm -f /root/set-br.sh
 rm -f /root/edu.sh
-rm -f /root/ohp.sh
 rm -f /root/install
-rm -f /root/sl-grpc.sh
 rm -f /root/install-sldns
-rm -f /root/install-ss-plugin.sh
 # Removed the broken autosett.service block: ssh/set.sh does not exist in this
 # repository, so the old code wrote a 404 page to /etc/set.sh and created a
 # service that failed on every boot.
@@ -338,26 +268,13 @@ echo "   - Dropbear                : 443, 109, 143"  | tee -a log-install.txt
 echo "   - SSH Websocket TLS       : 443"  | tee -a log-install.txt
 echo "   - SSH Websocket HTTP      : 8880"  | tee -a log-install.txt
 echo "   - Websocket OpenVPN       : 2086"  | tee -a log-install.txt
-echo "   - Squid Proxy             : 3128, 8080"  | tee -a log-install.txt
 echo "   - Badvpn                  : 7100, 7200, 7300"  | tee -a log-install.txt
 echo "   - Nginx                   : 89"  | tee -a log-install.txt
-echo "   - Wireguard               : 7070"  | tee -a log-install.txt
-echo "   - L2TP/IPSEC VPN          : 1701"  | tee -a log-install.txt
-echo "   - PPTP VPN                : 1732"  | tee -a log-install.txt
-echo "   - SSTP VPN                : 444"  | tee -a log-install.txt
-echo "   - Shadowsocks-R           : 1443-1543"  | tee -a log-install.txt
-echo "   - SS-OBFS TLS             : 2443-2543"  | tee -a log-install.txt
-echo "   - SS-OBFS HTTP            : 3443-3543"  | tee -a log-install.txt
 echo "   - XRAYS Vmess TLS         : 8443"  | tee -a log-install.txt
 echo "   - XRAYS Vmess None TLS    : 80"  | tee -a log-install.txt
 echo "   - XRAYS Vless TLS         : 8443"  | tee -a log-install.txt
 echo "   - XRAYS Vless None TLS    : 80"  | tee -a log-install.txt
 echo "   - XRAYS Trojan            : 2083"  | tee -a log-install.txt
-echo "   - XRAYS VMESS GRPC        : 1180"  | tee -a log-install.txt
-echo "   - XRAYS VLESS GRPC        : 2280"  | tee -a log-install.txt
-echo "   - OHP SSH                 : 8181"  | tee -a log-install.txt
-echo "   - OHP Dropbear            : 8282"  | tee -a log-install.txt
-echo "   - OHP OpenVPN             : 8383"  | tee -a log-install.txt
 echo "   - TrojanGo                : 2087"  | tee -a log-install.txt
 echo ""  | tee -a log-install.txt
 echo "   >>> Server Information & Other Features"  | tee -a log-install.txt
