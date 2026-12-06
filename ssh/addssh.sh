@@ -26,7 +26,6 @@ ws="$(cat ~/log-install.txt | grep -w "Websocket TLS" | cut -d: -f2|sed 's/ //g'
 ws2="$(cat ~/log-install.txt | grep -w "Websocket None TLS" | cut -d: -f2|sed 's/ //g')"
 
 ssl="$(cat ~/log-install.txt | grep -w "Stunnel5" | cut -d: -f2)"
-sqd="$(cat ~/log-install.txt | grep -w "Squid" | cut -d: -f2)"
 ovpn="$(netstat -nlpt | grep -i openvpn | grep -i 0.0.0.0 | awk '{print $4}' | cut -d: -f2)"
 ovpn2="$(netstat -nlpu | grep -i openvpn | grep -i 0.0.0.0 | awk '{print $4}' | cut -d: -f2)"
 clear
@@ -42,9 +41,6 @@ systemctl restart client-sldns
 systemctl restart server-sldns
 systemctl restart ws-tls
 systemctl restart ws-nontls
-systemctl restart ssh-ohp
-systemctl restart dropbear-ohp
-systemctl restart openvpn-ohp
 useradd -e `date -d "$masaaktif days" +"%Y-%m-%d"` -s /bin/false -M $Login
 expi="$(chage -l $Login | grep "Account expires" | awk -F": " '{print $2}')"
 if ! echo -e "${Pass}\n${Pass}\n" | passwd "${Login}" >/dev/null 2>&1; then
@@ -79,10 +75,6 @@ echo -e "SSH Websocket SSL/TLS: 443"
 echo -e "SSH Websocket HTTP: 8880"
 echo -e "BadVPN UDPGW: 7100,7200,7300"
 echo -e "Proxy CloudFront: [OFF]"
-echo -e "Proxy Squid: [OFF]"
-echo -e "OHP SSH    : 8181"
-echo -e "OHP Dropbear: 8282"
-echo -e "OHP OpenVPN : 8383"
 echo -e "OVPN Websocket: 2086"
 echo -e "OVPN Port TCP: $ovpn"
 echo -e "OVPN Port UDP: $ovpn2"

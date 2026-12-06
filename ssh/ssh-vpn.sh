@@ -178,14 +178,6 @@ grep -qxF '/usr/sbin/nologin' /etc/shells || echo '/usr/sbin/nologin' >> /etc/sh
 systemctl enable --now dropbear
 systemctl restart dropbear
 
-# install squid (proxy dah nyala tod)
-cd
-apt-get install -y --no-install-recommends squid
-curl -fsSL "https://${akbarvpn}/squid3.conf" -o /etc/squid/squid.conf
-sed -i $MYIP2 /etc/squid/squid.conf
-systemctl enable --now squid
-systemctl restart squid
-
 # Install SSLH
 apt-get install -y --no-install-recommends sslh
 
@@ -352,20 +344,13 @@ wget -O tendang "https://${akbarvpn}/tendang.sh"
 wget -O clearlog "https://${akbarvpn}/clearlog.sh"
 wget -O changeport "https://${akbarvpn}/changeport.sh"
 wget -O portovpn "https://${akbarvpn}/portovpn.sh"
-wget -O portwg "https://${akbarvpn}/portwg.sh"
 wget -O porttrojan "https://${akbarvpn}/porttrojan.sh"
-wget -O portsstp "https://${akbarvpn}/portsstp.sh"
-wget -O portsquid "https://${akbarvpn}/portsquid.sh"
 wget -O portvlm "https://${akbarvpn}/portvlm.sh"
 wget -O xp "https://${akbarvpn}/xp.sh"
 wget -O swapkvm "https://${akbarvpn}/swapkvm.sh"
 wget -O addvmess "https://${akbarvpnn}/addv2ray.sh"
 wget -O addvless "https://${akbarvpnn}/addvless.sh"
 wget -O addtrojan "https://${akbarvpnn}/addtrojan.sh"
-wget -O addgrpc "https://${akbarvpnn}/addgrpc.sh"
-wget -O cekgrpc "https://${akbarvpnn}/cekgrpc.sh"
-wget -O delgrpc "https://${akbarvpnn}/delgrpc.sh"
-wget -O renewgrpc "https://${akbarvpnn}/renewgrpc.sh"
 wget -O delvmess "https://${akbarvpnn}/delv2ray.sh"
 wget -O delvless "https://${akbarvpnn}/delvless.sh"
 wget -O deltrojan "https://${akbarvpnn}/deltrojan.sh"
@@ -385,16 +370,8 @@ wget -O portsshws "https://raw.githubusercontent.com/kurosakitg/autoset/master/w
 
 wget -O ipsaya "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/ipsaya.sh"
 wget -O sshovpnmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/sshovpn.sh"
-wget -O l2tpmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/l2tpmenu.sh"
-wget -O pptpmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/pptpmenu.sh"
-wget -O sstpmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/sstpmenu.sh"
-wget -O wgmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/wgmenu.sh"
-wget -O ssmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/ssmenu.sh"
-wget -O ssrmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/ssrmenu.sh"
 wget -O vmessmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/vmessmenu.sh"
 wget -O vlessmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/vlessmenu.sh"
-wget -O grpcmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/grpcmenu.sh"
-wget -O grpcupdate "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/grpcupdate.sh"
 wget -O trmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/trmenu.sh"
 wget -O trgomenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/trgomenu.sh"
 wget -O setmenu "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/setmenu.sh"
@@ -406,16 +383,8 @@ wget -O sl-fix "https://raw.githubusercontent.com/kurosakitg/autoset/master/sslh
 chmod +x sl-fix
 chmod +x ipsaya
 chmod +x sshovpnmenu
-chmod +x l2tpmenu
-chmod +x pptpmenu
-chmod +x sstpmenu
-chmod +x wgmenu
-chmod +x ssmenu
-chmod +x ssrmenu
 chmod +x vmessmenu
 chmod +x vlessmenu
-chmod +x grpcmenu
-chmod +x grpcupdate
 chmod +x trmenu
 chmod +x trgomenu
 chmod +x setmenu
@@ -450,10 +419,7 @@ chmod +x renewssh
 chmod +x clearlog
 chmod +x changeport
 chmod +x portovpn
-chmod +x portwg
 chmod +x porttrojan
-chmod +x portsstp
-chmod +x portsquid
 chmod +x portvlm
 chmod +x wbmn
 chmod +x xp
@@ -461,16 +427,12 @@ chmod +x swapkvm
 chmod +x addvmess
 chmod +x addvless
 chmod +x addtrojan
-chmod +x addgrpc
-chmod +x delgrpc
 chmod +x delvmess
 chmod +x delvless
 chmod +x deltrojan
-chmod +x cekgrpc
 chmod +x cekvmess
 chmod +x cekvless
 chmod +x cektrojan
-chmod +x renewgrpc
 chmod +x renewvmess
 chmod +x renewvless
 chmod +x renewtrojan
@@ -479,7 +441,7 @@ chmod +x addtrgo
 chmod +x deltrgo
 chmod +x renewtrgo
 chmod +x cektrgo
-for svc in nginx openvpn cron ssh dropbear fail2ban sslh stunnel5 vnstat squid; do
+for svc in nginx openvpn cron ssh dropbear fail2ban sslh stunnel5 vnstat; do
   systemctl restart "$svc" >/dev/null 2>&1 || true
 done
 echo "0 0 * * * root xp" >> /etc/crontab
@@ -500,7 +462,7 @@ apt autoremove -y
 # finishing
 cd
 chown -R www-data:www-data /home/vps/public_html
-for svc in nginx openvpn cron ssh dropbear fail2ban sslh stunnel5 vnstat squid; do
+for svc in nginx openvpn cron ssh dropbear fail2ban sslh stunnel5 vnstat; do
   systemctl restart "$svc" >/dev/null 2>&1 || true
 done
 screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7100 --max-clients 500
