@@ -23,12 +23,9 @@ END
 
 systemctl daemon-reload
 sleep 1
-systemctl stop ws-tls 2>/dev/null || true
-pkill -f python3 2>/dev/null || true
+pkill -f "/usr/local/bin/ws-tls" 2>/dev/null || true
 systemctl stop sslh 2>/dev/null || true
 systemctl enable sslh 2>/dev/null || true
-systemctl enable ws-tls 2>/dev/null || true
 systemctl restart sslh 2>/dev/null || true
-systemctl restart ws-tls 2>/dev/null || true
 sleep 1
 restart
