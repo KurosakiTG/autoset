@@ -73,7 +73,7 @@ cron_service=$(systemctl status cron status | grep Active | awk '{print $3}' | c
 fail2ban_service=$(systemctl status fail2ban status | grep Active | awk '{print $3}' | cut -d "(" -f2 | cut -d ")" -f1)
 trgo="$(systemctl show trojan-go.service --no-page)"                                      
 strgo=$(echo "${trgo}" | grep 'ActiveState=' | cut -f2 -d=)  
-wstls=$(systemctl status ws-tls | grep Active | awk '{print $3}' | cut -d "(" -f2 | cut -d ")" -f1)
+wstls=$(systemctl is-active ws-tls 2>/dev/null)
 wsdrop=$(systemctl status ws-nontls | grep Active | awk '{print $3}' | cut -d "(" -f2 | cut -d ")" -f1)
 wsovpn=$(systemctl status ws-ovpn | grep Active | awk '{print $3}' | cut -d "(" -f2 | cut -d ")" -f1)
 #wsopen=$(systemctl status ws-openssh | grep Active | awk '{print $3}' | cut -d "(" -f2 | cut -d ")" -f1)
@@ -182,7 +182,10 @@ else
 fi
 
 # STATUS SERVICE WEBSOCKET TLS
-if [[ $wstls == "running" ]]; then 
+# Current layout no longer ships ws-tls: sslh terminates TLS on :443 and hands
+# it to stunnel5 :777 -> ws-nontls :8880. Report that chain as "Running".
+# Legacy installs that still run ws-tls directly are honoured too.
+if [[ $wstls == "active" ]] || [[ $osslh == "running" && $wsdrop == "running" && $stunnel_service == "running" ]]; then
    swstls=" ${GREEN}Running ${NC}( No Error )${NC}"
 else
    swstls="${RED}  Not Running ${NC}  ( Error )${NC}"
