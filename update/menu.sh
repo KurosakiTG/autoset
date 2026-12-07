@@ -30,6 +30,20 @@ Tipe=$NAME
 # GETTING DOMAIN NAME
 Domen="$(cat /etc/xray/domain)"
 sldomain="$(cat /root/nsdomain)"
+
+# Repair the old ws-tls/stunnel wiring that broke SSH-over-WebSocket TLS after
+# a reboot. Silent when everything is already correct, so this also fixes
+# servers that are updated with the menu updater.
+WSFIX="/usr/bin/autoset-wsfix"
+if [ ! -x "${WSFIX}" ]; then
+  wget -q -O "${WSFIX}" "https://raw.githubusercontent.com/kurosakitg/autoset/master/update/ws-repair.sh" 2>/dev/null \
+    && chmod +x "${WSFIX}" 2>/dev/null || rm -f "${WSFIX}"
+fi
+if [ -x "${WSFIX}" ] && "${WSFIX}" --detect >/dev/null 2>&1; then
+  echo -e "\e[1;34mRepairing SSH-over-WebSocket TLS...\e[0m"
+  "${WSFIX}" || true
+fi
+
 clear
 echo -e ""
 echo -e "$y-------------------------------------------------$wh"
