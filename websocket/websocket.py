@@ -137,7 +137,35 @@ class ConnectionHandler(threading.Thread):
 
     def run(self):
         try:
-            request = self.client.recv(BUFLEN)
+            self.client.settimeout(3)
+            try:
+                request = self.client.recv(BUFLEN)
+            except socket.timeout:
+                request = b''
+            except OSError:
+                return
+            finally:
+                self.client.settimeout(None)
+
+            if not request:
+                # No client data (server-speaks-first, e.g. direct SSL->SSH). Tunnel raw.
+                host = DEFAULT_HOST
+                self.connect_target(host)
+                self.server.print_log("Connection: {0} - RAW(server-first) {1}".format(self.addr, host))
+                self.pump()
+                return
+
+            head = request[:8]
+            if not (head.startswith(b'GET ') or head.startswith(b'POST ') or head.startswith(b'HEAD ') or
+                    head.startswith(b'PUT ') or head.startswith(b'OPTIONS ') or head.startswith(b'CONNECT ') or
+                    head.startswith(b'HTTP/')):
+                host = DEFAULT_HOST
+                self.connect_target(host)
+                self.target.sendall(request)
+                self.server.print_log("Connection: {0} - RAW {1}".format(self.addr, host))
+                self.pump()
+                return
+
             headers = self.parse_headers(request)
             host = headers.get("x-real-host", DEFAULT_HOST)
             if PASS and headers.get("x-pass") != PASS:
