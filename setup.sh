@@ -115,6 +115,7 @@ m-tcp update/m-tcp.sh
 m-dns update/m-dns.sh
 install-sldns SLDNS/install-sldns
 autoset-cleanup update/cleanup-services.sh
+autoset-wsfix update/ws-repair.sh
 EOF
 )"
 
