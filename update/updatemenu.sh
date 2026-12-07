@@ -43,6 +43,8 @@ slowdnsmenu update/slowdnsmenu.sh
 running update/running.sh
 updatemenu update/updatemenu.sh
 autoset-cleanup update/cleanup-services.sh
+autoset-wsfix update/ws-repair.sh
+sslh-fix-reboot sslh-fix/sslh-fix-reboot.sh
 slhost ssh/slhost.sh
 setdomain ssh/setdomain.sh
 EOF
