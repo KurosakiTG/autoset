@@ -14,10 +14,9 @@ clear
 echo -e ""
 echo -e "Starting Restart All Service"
 sleep 2
-systemctl stop ws-tls 2>/dev/null || true
 systemctl start sslh 2>/dev/null || true
 systemctl restart sslh 2>/dev/null || true
-for svc in ws-tls ws-nontls xray ws-ovpn trojan-go; do
+for svc in ws-nontls xray ws-ovpn trojan-go; do
   systemctl restart "$svc" >/dev/null 2>&1 || true
 done
 # ssh service is named "ssh" on Debian/Ubuntu; "sshd" on some derivatives
