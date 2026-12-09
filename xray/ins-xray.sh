@@ -69,7 +69,12 @@ chronyc tracking -v
 date
 
 # / / Ambil Xray Core Version Terbaru
-latest_version="$(curl -s https://api.github.com/repos/XTLS/Xray-core/releases | grep tag_name | sed -E 's/.*"v(.*)".*/\1/' | head -n 1)"
+# The /releases payload is minified and contains giant asset lines, so the old
+# greedy sed captured the whole JSON blob and produced an invalid URL. Extract
+# just the tag value.
+latest_version="$(curl -fsSL https://api.github.com/repos/XTLS/Xray-core/releases/latest 2>/dev/null | grep -o '"tag_name": *"[^"]*"' | head -n 1 | sed -E 's/.*"v?([^"]*)"$/\1/')"
+latest_version="${latest_version:-25.9.11}"
+echo "Xray core version: ${latest_version}"
 
 # / / Installation Xray Core
 xraycore_link="https://github.com/XTLS/Xray-core/releases/download/v$latest_version/xray-linux-64.zip"
@@ -111,7 +116,11 @@ ACME_SERVER="${ACME_SERVER:-letsencrypt}"
 bash acme.sh --register-account --server "${ACME_SERVER}" -m admin@givpn.my.id >/dev/null 2>&1 || true
 
 issue_cert() {
-	bash acme.sh --issue --server "$1" --standalone -d "${domain}"
+	# Xray binds port 80 for its non-TLS inbounds, so standalone HTTP-01 needs
+	# it stopped. Saving the hooks also makes acme.sh's automatic renewal work.
+	bash acme.sh --issue --server "$1" --standalone -d "${domain}" \
+		--pre-hook "systemctl stop xray 2>/dev/null || true" \
+		--post-hook "systemctl start xray 2>/dev/null || true"
 }
 
 cert_error() {
@@ -468,7 +477,7 @@ systemctl enable xray.service
 systemctl restart xray.service
 
 # Install Trojan Go
-latest_version="$(curl -fsS "https://api.github.com/repos/p4gefau1t/trojan-go/releases" 2>/dev/null | grep tag_name | sed -E 's/.*"v(.*)".*/\1/' | head -n 1)"
+latest_version="$(curl -fsSL "https://api.github.com/repos/p4gefau1t/trojan-go/releases/latest" 2>/dev/null | grep -o '"tag_name": *"[^"]*"' | head -n 1 | sed -E 's/.*"v?([^"]*)"$/\1/')"
 # Fall back to the last published release when the GitHub API is rate-limited.
 latest_version="${latest_version:-0.10.6}"
 trojango_link="https://github.com/p4gefau1t/trojan-go/releases/download/v${latest_version}/trojan-go-linux-amd64.zip"
