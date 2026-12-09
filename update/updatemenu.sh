@@ -45,6 +45,7 @@ updatemenu update/updatemenu.sh
 autoset-cleanup update/cleanup-services.sh
 autoset-wsfix update/ws-repair.sh
 sslh-fix-reboot sslh-fix/sslh-fix-reboot.sh
+certv2ray xray/certv2ray.sh
 slhost ssh/slhost.sh
 setdomain ssh/setdomain.sh
 EOF
