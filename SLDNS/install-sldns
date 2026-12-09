@@ -2,8 +2,30 @@
 # Script By SL
 # 2022 SLOWDNS
 # ===============================================
-wget https://raw.githubusercontent.com/SETANTAZVPN/AutoScriptXray/master/udp-custom/slowdns/slowdns.sh && chmod +x slowdns.sh && ./slowdns.sh
-nameserver=$(cat /root/nsdomain)
+
+# The SlowDNS NS host is chosen in setdomain (or asked here when setdomain was
+# skipped). Do not run the old third-party slowdns.sh: it deletes
+# /root/nsdomain and prompts for its own value, overwriting the manual choice.
+nameserver="$(cat /root/nsdomain 2>/dev/null | tr -d '[:space:]')"
+if [[ -z "${nameserver}" ]]; then
+  read -rp "SlowDNS NS host (for example ns.example.com): " nameserver
+  nameserver="$(printf '%s' "${nameserver}" | tr -d '[:space:]' | tr 'A-Z' 'a-z')"
+  if [[ -z "${nameserver}" ]]; then
+    echo "ERROR: a SlowDNS NS host is required." >&2
+    exit 1
+  fi
+  printf '%s\n' "${nameserver}" > /root/nsdomain
+fi
+
+# Redirect DNS/53 to the SlowDNS server on UDP/5300 (previously done by the
+# third-party script).
+iptables -I INPUT -p udp --dport 5300 -j ACCEPT 2>/dev/null || true
+iptables -t nat -I PREROUTING -p udp --dport 53 -j REDIRECT --to-ports 5300 2>/dev/null || true
+if command -v netfilter-persistent >/dev/null 2>&1; then
+  netfilter-persistent save >/dev/null 2>&1 || true
+  netfilter-persistent reload >/dev/null 2>&1 || true
+fi
+
 # Refresh package lists only when setup did not already do it recently.
 autoset_apt_update() {
 	export DEBIAN_FRONTEND=noninteractive
@@ -26,8 +48,14 @@ wget -O sl-fix "https://raw.githubusercontent.com/kurosakitg/autoset/master/sslh
 chmod +x sl-fix
 sl-fix
 cd
-echo "Port 3369" >> /etc/ssh/sshd_config
-echo "Port 2269" >> /etc/ssh/sshd_config
+add_sshd_port() {
+  local port="$1"
+  grep -qE "^Port[[:space:]]+${port}$" /etc/ssh/sshd_config || echo "Port ${port}" >> /etc/ssh/sshd_config
+}
+# SlowDNS forwarding targets plus the extra SSH ports the old installer added.
+add_sshd_port 2222
+add_sshd_port 2269
+add_sshd_port 3369
 sed -i 's/#AllowTcpForwarding yes/AllowTcpForwarding yes/g' /etc/ssh/sshd_config
 systemctl restart ssh 2>/dev/null || systemctl restart sshd 2>/dev/null || true
 rm -rf /etc/slowdns
