@@ -188,6 +188,10 @@ else
 	echo 'DROPBEAR_EXTRA_ARGS="-p 109 -p 1153"' >> /etc/default/dropbear
 fi
 sed -i 's/NO_START=1/NO_START=0/g' /etc/default/dropbear
+# Collapse duplicates left by older installer runs, which appended the same
+# DROPBEAR_EXTRA_ARGS line on every update.
+awk '!seen[$0]++' /etc/default/dropbear > /etc/default/dropbear.new && cat /etc/default/dropbear.new > /etc/default/dropbear
+rm -f /etc/default/dropbear.new
 grep -qxF '/bin/false' /etc/shells || echo '/bin/false' >> /etc/shells
 grep -qxF '/usr/sbin/nologin' /etc/shells || echo '/usr/sbin/nologin' >> /etc/shells
 systemctl daemon-reload
