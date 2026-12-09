@@ -30,8 +30,8 @@
 - Nginx                   : 89<br>
 - XRAYS Vmess TLS         : 8443<br>
 - XRAYS Vmess None TLS    : 80<br>
-- XRAYS Vless TLS         : 8443<br>
-- XRAYS Vless None TLS    : 80<br>
+- XRAYS Vless TLS         : 8444<br>
+- XRAYS Vless None TLS    : 8445<br>
 - XRAYS Trojan            : 2083<br>
 - TrojanGo                : 2087<br>
 <br>
