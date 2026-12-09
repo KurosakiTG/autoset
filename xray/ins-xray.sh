@@ -60,7 +60,7 @@ preflight_domain() {
 	return 0
 }
 apt-get install -y --no-install-recommends iptables iptables-persistent nftables curl socat xz-utils \
-  wget apt-transport-https gnupg dnsutils lsb-release cron bash-completion chrony
+  wget apt-transport-https gnupg dnsutils lsb-release cron bash-completion chrony unzip
 timedatectl set-ntp true
 systemctl enable --now chrony 2>/dev/null || systemctl enable --now chronyd
 timedatectl set-timezone Asia/Jakarta
@@ -79,11 +79,20 @@ mkdir -p /usr/bin/xray
 mkdir -p /etc/xray
 
 # / / Unzip Xray Linux 64
-cd `mktemp -d`
-curl -sL "$xraycore_link" -o xray.zip
-unzip -q xray.zip && rm -rf xray.zip
-mv xray /usr/local/bin/xray
-chmod +x /usr/local/bin/xray
+# Stop a running instance first so the old binary can be replaced, and keep the
+# existing binary if the download or unzip fails (GitHub API rate limits are
+# common on fresh VPSes).
+systemctl stop xray 2>/dev/null || true
+xray_tmp="$(mktemp -d)"
+cd "${xray_tmp}" || exit 1
+curl -fsSL "$xraycore_link" -o xray.zip
+if unzip -q xray.zip; then
+	rm -f xray.zip
+	install -m 0755 xray /usr/local/bin/xray
+else
+	echo "WARNING: failed to download/unzip Xray core (${xraycore_link}); keeping any existing binary." >&2
+fi
+cd /root || exit 1
 
 # Make Folder XRay
 mkdir -p /var/log/xray/
@@ -140,6 +149,7 @@ uuid3=$(cat /proc/sys/kernel/random/uuid)
 uuid4=$(cat /proc/sys/kernel/random/uuid)
 uuid5=$(cat /proc/sys/kernel/random/uuid)
 uuid6=$(cat /proc/sys/kernel/random/uuid)
+uuid="${uuid7}"
 
 # // Certificate File
 path_crt="/etc/xray/xray.crt"
@@ -458,15 +468,21 @@ systemctl enable xray.service
 systemctl restart xray.service
 
 # Install Trojan Go
-latest_version="$(curl -s "https://api.github.com/repos/p4gefau1t/trojan-go/releases" | grep tag_name | sed -E 's/.*"v(.*)".*/\1/' | head -n 1)"
+latest_version="$(curl -fsS "https://api.github.com/repos/p4gefau1t/trojan-go/releases" 2>/dev/null | grep tag_name | sed -E 's/.*"v(.*)".*/\1/' | head -n 1)"
+# Fall back to the last published release when the GitHub API is rate-limited.
+latest_version="${latest_version:-0.10.6}"
 trojango_link="https://github.com/p4gefau1t/trojan-go/releases/download/v${latest_version}/trojan-go-linux-amd64.zip"
 mkdir -p "/usr/bin/trojan-go"
 mkdir -p "/etc/trojan-go"
-cd `mktemp -d`
-curl -sL "${trojango_link}" -o trojan-go.zip
-unzip -q trojan-go.zip && rm -rf trojan-go.zip
-mv trojan-go /usr/local/bin/trojan-go
-chmod +x /usr/local/bin/trojan-go
+trojan_tmp="$(mktemp -d)"
+cd "${trojan_tmp}" || exit 1
+if curl -fsSL "${trojango_link}" -o trojan-go.zip && unzip -q trojan-go.zip; then
+	rm -f trojan-go.zip
+	install -m 0755 trojan-go /usr/local/bin/trojan-go
+else
+	echo "WARNING: failed to download/unzip Trojan-Go (${trojango_link})." >&2
+fi
+cd /root || exit 1
 mkdir /var/log/trojan-go/
 touch /etc/trojan-go/akun.conf
 touch /var/log/trojan-go/trojan-go.log
@@ -574,5 +590,25 @@ systemctl start trojan-go
 systemctl enable trojan-go
 systemctl restart trojan-go
 
-cd
-cp /root/domain /etc/xray
+cd /root
+[[ -s /root/domain ]] || printf '%s\n' "${domain}" > /root/domain
+cp -f /root/domain /etc/xray/domain 2>/dev/null || true
+
+# Verify that the service really came up. Without this, a failed config write
+# or a bad download leaves the VPS installed but with Xray not listening.
+if [[ ! -s /etc/xray/config.json ]]; then
+	echo "ERROR: /etc/xray/config.json was not created." >&2
+	exit 1
+fi
+if ! /usr/local/bin/xray -test -config /etc/xray/config.json >/tmp/xray-test.log 2>&1; then
+	echo "ERROR: Xray configuration test failed:" >&2
+	cat /tmp/xray-test.log >&2
+	exit 1
+fi
+rm -f /tmp/xray-test.log
+if ! systemctl is-active --quiet xray; then
+	echo "ERROR: xray.service is not running:" >&2
+	journalctl -u xray --no-pager -n 30 >&2
+	exit 1
+fi
+echo "Xray is running."
