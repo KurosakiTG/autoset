@@ -14,6 +14,51 @@ echo "Checking VPS"
 clear
 domain=$(cat /etc/xray/domain)
 export DEBIAN_FRONTEND=noninteractive
+
+# HTTP-01 (--standalone) only works when the domain actually resolves here.
+# Check that before contacting the CA so a missing/wrong A record (or a
+# Cloudflare-proxied record) fails in seconds instead of polling for minutes.
+resolve_a() {
+	local name="$1" out=""
+	if command -v python3 >/dev/null 2>&1; then
+		out="$(python3 - "$name" <<'PY' 2>/dev/null
+import socket, sys
+try:
+    print(" ".join(sorted({ai[4][0] for ai in socket.getaddrinfo(sys.argv[1], None, socket.AF_INET)})))
+except Exception:
+    pass
+PY
+)"
+	fi
+	if [[ -z "${out}" ]] && command -v getent >/dev/null 2>&1; then
+		out="$(getent ahostsv4 "$name" 2>/dev/null | awk '{print $1}' | sort -u | tr '\n' ' ')"
+	fi
+	if [[ -z "${out}" ]] && command -v dig >/dev/null 2>&1; then
+		out="$(dig +short A "$name" 2>/dev/null | grep -E '^[0-9.]+$' | sort -u | tr '\n' ' ')"
+	fi
+	printf '%s' "${out% }"
+}
+
+preflight_domain() {
+	local name="$1" want="$2" resolved ip
+	resolved="$(resolve_a "${name}")"
+	if [[ -z "${resolved}" ]]; then
+		echo "ERROR: ${name} has no A record in DNS." >&2
+		echo "  Add an A record pointing at this VPS, then re-run the installer." >&2
+		echo "  On Cloudflare use 'DNS only' (grey cloud), not the orange proxy." >&2
+		return 1
+	fi
+	if [[ -n "${want}" ]]; then
+		for ip in ${resolved}; do
+			[[ "${ip}" == "${want}" ]] && return 0
+		done
+		echo "ERROR: ${name} resolves to ${resolved}, but this VPS public IP is ${want}." >&2
+		echo "  HTTP-01 cannot validate until the A record points here." >&2
+		echo "  Fix the record (and disable the Cloudflare proxy), then re-run." >&2
+		return 1
+	fi
+	return 0
+}
 apt-get install -y --no-install-recommends iptables iptables-persistent nftables curl socat xz-utils \
   wget apt-transport-https gnupg dnsutils lsb-release cron bash-completion chrony
 timedatectl set-ntp true
@@ -58,6 +103,9 @@ if [[ -s /etc/xray/xray.crt && -s /etc/xray/xray.key ]] &&
    bash acme.sh --list 2>/dev/null | awk -v d="${domain}" '$1 == d { found = 1 } END { exit !found }'; then
 	echo "Existing certificate for ${domain} found; skipping issuance."
 else
+	if ! preflight_domain "${domain}" "${MYIP}"; then
+		exit 1
+	fi
 	if ! bash acme.sh --issue --standalone -d "${domain}"; then
 		echo "ERROR: certificate issuance failed for ${domain}." >&2
 		echo "The CA is likely rate-limiting this domain/IP. Wait for the Retry-After" >&2
