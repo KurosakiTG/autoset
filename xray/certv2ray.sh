@@ -74,6 +74,8 @@ bash acme.sh --register-account --server "${ACME_SERVER}" -m givpn11@gmail.com >
 
 # Only force reissue when explicitly asked: certv2ray --force.
 issue_args=(--issue --server "${ACME_SERVER}" --standalone -d "${domain}")
+acme_hooks=(--pre-hook "systemctl stop xray 2>/dev/null || true" --post-hook "systemctl start xray 2>/dev/null || true")
+issue_args+=("${acme_hooks[@]}")
 if [[ "${1:-}" == "--force" ]]; then
 	issue_args+=(--force)
 fi
@@ -82,6 +84,7 @@ if ! bash acme.sh "${issue_args[@]}"; then
 		echo "Let's Encrypt failed; retrying with ZeroSSL..." >&2
 		bash acme.sh --register-account --server zerossl -m givpn11@gmail.com >/dev/null 2>&1 || true
 		issue_args=(--issue --server zerossl --standalone -d "${domain}")
+		issue_args+=("${acme_hooks[@]}")
 		[[ "${1:-}" == "--force" ]] && issue_args+=(--force)
 		bash acme.sh "${issue_args[@]}" || {
 			echo "ERROR: certificate issuance failed for ${domain}." >&2
