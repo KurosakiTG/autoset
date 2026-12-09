@@ -94,11 +94,25 @@ wget -O acme.sh https://raw.githubusercontent.com/acmesh-official/acme.sh/master
 bash acme.sh --install
 rm -f acme.sh
 cd .acme.sh
-bash acme.sh --register-account -m admin@givpn.my.id
+# Issue from Let's Encrypt by default. ZeroSSL enforces a 24h cooldown
+# (retryafter=86400) after repeated failed validations, which is what makes a
+# re-install fail with "retry value is too large". Override with
+# ACME_SERVER=zerossl if needed.
+ACME_SERVER="${ACME_SERVER:-letsencrypt}"
+bash acme.sh --register-account --server "${ACME_SERVER}" -m admin@givpn.my.id >/dev/null 2>&1 || true
 
-# Do not force a new certificate on every install run. Repeated forced
-# requests hit Let's Encrypt rate limits, and acme.sh then aborts with
-# "retry value is too large" when the CA returns Retry-After > 600 seconds.
+issue_cert() {
+	bash acme.sh --issue --server "$1" --standalone -d "${domain}"
+}
+
+cert_error() {
+	echo "ERROR: certificate issuance failed for ${domain}." >&2
+	echo "The CA is likely rate-limiting this domain/IP. Wait for the Retry-After" >&2
+	echo "period, use another domain, or run this for details:" >&2
+	echo "  cd /root/.acme.sh && bash acme.sh --issue --server ${ACME_SERVER} --standalone -d ${domain} --debug" >&2
+}
+
+# Do not force a new certificate on every install run.
 if [[ -s /etc/xray/xray.crt && -s /etc/xray/xray.key ]] &&
    bash acme.sh --list 2>/dev/null | awk -v d="${domain}" '$1 == d { found = 1 } END { exit !found }'; then
 	echo "Existing certificate for ${domain} found; skipping issuance."
@@ -106,12 +120,15 @@ else
 	if ! preflight_domain "${domain}" "${MYIP}"; then
 		exit 1
 	fi
-	if ! bash acme.sh --issue --standalone -d "${domain}"; then
-		echo "ERROR: certificate issuance failed for ${domain}." >&2
-		echo "The CA is likely rate-limiting this domain/IP. Wait for the Retry-After" >&2
-		echo "period, use another domain, or run this for details:" >&2
-		echo "  cd /root/.acme.sh && bash acme.sh --issue --standalone -d ${domain} --debug" >&2
-		exit 1
+	if ! issue_cert "${ACME_SERVER}"; then
+		if [[ "${ACME_SERVER}" == "letsencrypt" ]]; then
+			echo "Let's Encrypt failed; retrying with ZeroSSL..." >&2
+			bash acme.sh --register-account --server zerossl -m admin@givpn.my.id >/dev/null 2>&1 || true
+			issue_cert zerossl || { cert_error; exit 1; }
+		else
+			cert_error
+			exit 1
+		fi
 	fi
 fi
 bash acme.sh --installcert -d "${domain}" --fullchainpath /etc/xray/xray.crt --keypath /etc/xray/xray.key
