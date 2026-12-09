@@ -170,12 +170,28 @@ sshd -t && (systemctl restart ssh 2>/dev/null || systemctl restart sshd)
 
 # install dropbear
 apt-get install -y --no-install-recommends dropbear
+# Ubuntu 24.04 ships /etc/default/dropbear with every setting commented out, so
+# the old "s/DROPBEAR_PORT=22/..." replacements matched nothing. Dropbear then
+# tried to listen on 22, which OpenSSH already owns, and exited with
+# "Address already in use". Write the values explicitly instead.
+mkdir -p /etc/dropbear
+[ -s /etc/dropbear/dropbear_rsa_host_key ] || dropbearkey -t rsa -f /etc/dropbear/dropbear_rsa_host_key >/dev/null 2>&1
+[ -s /etc/dropbear/dropbear_ecdsa_host_key ] || dropbearkey -t ecdsa -f /etc/dropbear/dropbear_ecdsa_host_key >/dev/null 2>&1
+if grep -qE '^[#[:space:]]*DROPBEAR_PORT=' /etc/default/dropbear; then
+	sed -i -E 's|^[#[:space:]]*DROPBEAR_PORT=.*|DROPBEAR_PORT=143|' /etc/default/dropbear
+else
+	echo 'DROPBEAR_PORT=143' >> /etc/default/dropbear
+fi
+if grep -qE '^[#[:space:]]*DROPBEAR_EXTRA_ARGS=' /etc/default/dropbear; then
+	sed -i -E 's|^[#[:space:]]*DROPBEAR_EXTRA_ARGS=.*|DROPBEAR_EXTRA_ARGS="-p 109 -p 1153"|' /etc/default/dropbear
+else
+	echo 'DROPBEAR_EXTRA_ARGS="-p 109 -p 1153"' >> /etc/default/dropbear
+fi
 sed -i 's/NO_START=1/NO_START=0/g' /etc/default/dropbear
-sed -i 's/DROPBEAR_PORT=22/DROPBEAR_PORT=143/g' /etc/default/dropbear
-sed -i 's/DROPBEAR_EXTRA_ARGS=/DROPBEAR_EXTRA_ARGS="-p 109 -p 1153"/g' /etc/default/dropbear
 grep -qxF '/bin/false' /etc/shells || echo '/bin/false' >> /etc/shells
 grep -qxF '/usr/sbin/nologin' /etc/shells || echo '/usr/sbin/nologin' >> /etc/shells
-systemctl enable --now dropbear
+systemctl daemon-reload
+systemctl enable dropbear
 systemctl restart dropbear
 
 # Install SSLH
