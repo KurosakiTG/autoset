@@ -29,6 +29,7 @@ restart ssh/restart.sh
 m-tcp update/m-tcp.sh
 m-dns update/m-dns.sh
 addssh ssh/addssh.sh
+trialssh ssh/trialssh.sh
 menu update/menu.sh
 ipsaya update/ipsaya.sh
 sl-fix sslh-fix/sl-fix
