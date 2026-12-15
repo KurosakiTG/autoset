@@ -37,10 +37,6 @@ systemctl enable client-sldns
 systemctl enable server-sldns
 systemctl start client-sldns
 systemctl start server-sldns
-systemctl restart client-sldns
-systemctl restart server-sldns
-systemctl restart ws-tls
-systemctl restart ws-nontls
 useradd -e `date -d "$masaaktif days" +"%Y-%m-%d"` -s /bin/false -M $Login
 expi="$(chage -l $Login | grep "Account expires" | awk -F": " '{print $2}')"
 if ! echo -e "${Pass}\n${Pass}\n" | passwd "${Login}" >/dev/null 2>&1; then
